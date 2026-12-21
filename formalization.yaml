@@ -1,0 +1,340 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Ulam's Seed Prime-Closure Base, CRT Reduction, and Conditional Closure (Erdős Problem #471)"
+  description: >-
+    Erdős Problem #471 asks whether there exists a finite set of primes Q_0 whose iterated
+    distinct-triple prime sums Q_{i+1} = step Q_i grow without bound, and specifically whether
+    Ulam's seed Q_0 = {3, 5, 7, 11} grows without bound, stated as
+    Erdos471.erdos_471.variants.ulam_seed in google-deepmind/formal-conjectures at commit
+    e688457d92e4b8e29c5b1d9929df72c01d00191a. This repository formalizes and kernel-verifies in
+    Lean 4 (v4.37.0, standard axioms only, zero sorry in Solution, zero native_decide) eight
+    headline theorems over the exact upstream definitions Erdos471.step and Erdos471.stage:
+    unconditionally, Erdos471.stage_one_exact (stage {3, 5, 7, 11} 1 = {3, 5, 7, 11, 19, 23}),
+    Erdos471.excluded_primes (2, 13, 17 never enter stage {3, 5, 7, 11} i),
+    Erdos471.stage_monotone, Erdos471.mem_stage_of_distinct_prime_sum,
+    Erdos471.base_40000_complete (every prime p <= 40000 outside {2, 13, 17} lies in both
+    stage {3, 5, 7, 11} p and stage {3, 5, 7, 11} 40000), Erdos471.unit_classes_663 (every unit
+    residue class modulo 663 has a prime representative in (3, 19000] already in the closure), and
+    Erdos471.crt_goldbach_reduction (bare bounded even Goldbach on (21000, D) extends coverage to
+    every eligible prime p <= D); and conditionally, Erdos471.erdos_471_ulam_seed_conditional,
+    which derives ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card from two explicit theorem
+    parameters: bare bounded even Goldbach on (21000, 4 * 10^18) (h_goldbach) and ternary distinct
+    prime representations outside {2, 13, 17} for every prime N > 4 * 10^18 (h_ternary). Neither
+    h_goldbach nor h_ternary is formalized in Lean here; in the companion analytic proof they rest
+    on five published external theorems and outward-interval arithmetic verification.
+  authors:
+    - "Nicolas Fernando Martini"
+  responsible_maintainers:
+    - "Nicolas Fernando Martini"
+  contact: "Nicolas Fernando Martini <nmartini.dev@gmail.com>"
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11P32", "11A41", "11B83", "68V20"]
+
+sources:
+  - title: "Ulam's seed prime-closure base through 40000, modulo-663 CRT reduction, and conditional closure: the Lean 4 formalization in this repository"
+    type: "original-proof"
+    relationship: "other"
+    location: "README.md, Erdos471.lean, Erdos471/Defs.lean, Erdos471/Primality.lean, Erdos471/Base40000.lean, Erdos471/UnitClasses663.lean, Erdos471/CRTReduction.lean, Erdos471/UlamSeed.lean, Challenge.lean, Solution.lean"
+    note: >-
+      All eight compared headline theorems are stated in Challenge.lean and proved in Solution.lean
+      over backing declarations in Erdos471/. Unconditional Lean 4 results: exact stage 1,
+      exclusion of {2, 13, 17} at all stages via a prime/oddness invariant, stage monotonicity and
+      triple-sum admission, complete base coverage through 40000 using a 69-prime small-base chain,
+      326 even pair sums in [22, 672], and a 61-prime ladder to 39581 verified by a sound and
+      complete computable trial-division primality checker (isPrimeSmall), complete coverage of all
+      384 unit residue classes modulo 663 by primes in (3, 15427], and the algebraic CRT reduction
+      using multiplier 443 modulo 663 (excluding r,s in {2, 13, 17}, r = s, and r,s = a from bare
+      even Goldbach on (21000, D)). Conditional Lean 4 result: erdos_471_ulam_seed_conditional
+      derives the exact upstream target ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card from
+      explicit parameters h_goldbach (21000 < d < 4 * 10^18) and h_ternary (primes N > 4 * 10^18).
+      The analytic derivation of h_ternary above 4 * 10^18 and the empirical verification of
+      h_goldbach up to 4 * 10^18 are external to this Lean proof and are not asserted as axioms.
+      A prior-work check on 21 December 2026 across erdosproblems.com, google-deepmind/formal-conjectures,
+      the Palomar Registry, GitHub, arXiv, and Zenodo noted that the existential variant erdos_471
+      is marked proved (via Vinogradov's theorem, as noted by Mrazović, Kovač, and Alon) and has
+      existing GitHub Lean formalizations for the existential statement, while the specific Ulam
+      seed variant erdos_471.variants.ulam_seed remains tagged open in formal-conjectures and has no
+      Palomar Registry entry. None of the third-party repositories was checked by us.
+  - title: "Erdős Problem #471"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/471"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Statement of Erdős Problem #471 and Ulam's seed Q_0 = {3, 5, 7, 11}.
+  - title: "Formal Conjectures: FormalConjectures/ErdosProblems/471.lean"
+    contributors:
+      - name: "The Formal Conjectures Authors"
+        role: "formal-statement-author"
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean"
+    relationship: "other"
+    license: "Apache-2.0"
+    note: >-
+      Source of the exact definitions Erdos471.step and Erdos471.stage and the target proposition
+      of erdos_471.variants.ulam_seed, pinned at commit e688457d92e4b8e29c5b1d9929df72c01d00191a
+      (file SHA-256 652b656f511e83b1793613324ce79addbc4f9c017609a00ecffed3bd8b12b964). The
+      repository replicates step and stage verbatim using Mathlib primitives only and does not
+      import FormalConjecturesUtil.
+  - title: "Old and new problems and results in combinatorial number theory"
+    contributors:
+      - name: "Paul Erdős"
+        role: "author"
+      - name: "Ronald L. Graham"
+        role: "author"
+    type: "book"
+    location: "https://www.erdosproblems.com/bibs/ErGr80"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      P. Erdős and R. L. Graham, Monographies de L'Enseignement Mathematique (1980), p. 94.
+  - title: "Empirical verification of the even Goldbach conjecture and computation of prime gaps up to 4 · 10^18"
+    contributors:
+      - name: "Tomás Oliveira e Silva"
+        role: "author"
+      - name: "Siegfried Herzog"
+        role: "author"
+      - name: "Silvio Pardi"
+        role: "author"
+    type: "paper"
+    location: "https://doi.org/10.1090/S0025-5718-2013-02787-1"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Math. Comp. 83 (2014), 2033-2060. Supplies the empirical verification of bare bounded even
+      Goldbach on (21000, 4 * 10^18) corresponding to the explicit parameter h_goldbach; not
+      formalized in Lean here.
+  - title: "The Riemann hypothesis is true up to 3 · 10^12"
+    contributors:
+      - name: "David Platt"
+        role: "author"
+      - name: "Tim Trudgian"
+        role: "author"
+    type: "paper"
+    location: "https://arxiv.org/abs/2004.09765"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Bull. Lond. Math. Soc. 53 (2021), 792-797, Theorem 1. Used in the companion analytic proof of
+      h_ternary; not formalized in Lean here.
+  - title: "Numerical computations concerning the GRH"
+    contributors:
+      - name: "David J. Platt"
+        role: "author"
+    type: "paper"
+    location: "https://arxiv.org/abs/1305.3087"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Math. Comp. 85 (2016), 3009-3027, Theorem 7.1. Used in the companion analytic proof of
+      h_ternary; not formalized in Lean here.
+  - title: "On Šnirel'man's constant"
+    contributors:
+      - name: "Olivier Ramaré"
+        role: "author"
+    type: "paper"
+    location: "https://www.numdam.org/item/ASNSP_1995_4_22_4_645_0/"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 22 (1995), 645-706, Lemma 3.5(1). Used in the
+      companion analytic proof of h_ternary; not formalized in Lean here.
+  - title: "The large sieve"
+    contributors:
+      - name: "Hugh L. Montgomery"
+        role: "author"
+      - name: "Robert C. Vaughan"
+        role: "author"
+    type: "paper"
+    location: "https://doi.org/10.1112/S0025579300004708"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Mathematika 20 (1973), 119-134, Lemma 7 (4.3). Used in the companion analytic proof of
+      h_ternary; not formalized in Lean here.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean"
+    relationship: "builds-on"
+    note: >-
+      Replicates Erdos471.step and Erdos471.stage verbatim and targets the exact proposition of
+      Erdos471.erdos_471.variants.ulam_seed without importing FormalConjecturesUtil.
+  - id: "https://github.com/firesh/jsp-000383-erdos471-lean"
+    relationship: "independent"
+    note: >-
+      Lean 4 formalization of the existential variant of Erdős #471 conditional on Vinogradov's
+      three-prime theorem, as described by its repository. Independent of this entry; not imported
+      and not checked by us.
+  - id: "https://github.com/chiewoscar/jsp-000383-lean-proof"
+    relationship: "independent"
+    note: >-
+      Lean 4 formalization of the existential variant of Erdős #471, as described by its
+      repository. Independent of this entry; not imported and not checked by us.
+
+status:
+  scope: >-
+    Eight compared headline theorems, stated in Challenge.lean and proved in Solution.lean over
+    backing declarations in Erdos471/: Erdos471.stage_one_exact, Erdos471.excluded_primes,
+    Erdos471.stage_monotone, Erdos471.mem_stage_of_distinct_prime_sum,
+    Erdos471.base_40000_complete, Erdos471.unit_classes_663, Erdos471.crt_goldbach_reduction, and
+    Erdos471.erdos_471_ulam_seed_conditional. Zero sorry in Solution.lean and in every module it
+    imports, zero admit, zero native_decide, standard axioms only; the eight sorry in Challenge.lean
+    are the deliberate statement holes. The first seven theorems are completely unconditional in
+    Lean 4 (with crt_goldbach_reduction parameterized by an arbitrary cutoff D and its Goldbach
+    hypothesis). The eighth theorem, erdos_471_ulam_seed_conditional, proves the exact upstream
+    statement ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card explicitly parameterized by
+    h_goldbach (bare even Goldbach on (21000, 4 * 10^18)) and h_ternary (three pairwise distinct
+    primes outside {2, 13, 17} summing to N for every prime N > 4 * 10^18). Unconditional closure of
+    erdos_471.variants.ulam_seed in Lean without those two parameters is not proved here; in the
+    accompanying mathematical proof, h_goldbach cites Oliveira e Silva-Herzog-Pardi (2014) and
+    h_ternary rests on the circle-method proof and outward-interval verification using Platt-Trudgian
+    (2021), Platt (2016), Ramaré (1995), and Montgomery-Vaughan (1973).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Agent-written Lean 4 formalization set up and supervised by the author"
+      tool_setup: >-
+        AI agents wrote the Lean 4 modules in Erdos471/, Challenge.lean, Solution.lean, the
+        deterministic table generator scripts/gen_tables.py, and the verification scripts under
+        the author's supervision. Every Lean proof obligation in Solution.lean and its imports is
+        checked by the Lean 4 v4.37.0 kernel, leanchecker kernel replay, out-of-band axiom audit
+        (scripts/lean_gate.py and scripts/lean/GateAudit.lean), and lake comparator.
+      prompting_notes: >-
+        The formalization was constructed from the pinned upstream statement and mathematical proof
+        architecture under the author's supervision; the author reviewed and authorized publication.
+  notes: >-
+    All proof obligations of Solution.lean and Erdos471/ are checked by Lean's kernel on standard
+    axioms only. Identity of Erdos471.step and Erdos471.stage against FormalConjectures/ErdosProblems/471.lean
+    is verified by text comparison and SHA-256 digest in NOTICE; identity between Challenge.lean,
+    Solution.lean, and the backing declarations is verified by scripts/check_statements.py and
+    lake comparator.
+
+fidelity:
+  divergences: >-
+    Erdos471.step and Erdos471.stage are copied verbatim from FormalConjectures/ErdosProblems/471.lean
+    (commit e688457d92e4b8e29c5b1d9929df72c01d00191a) into Erdos471/Defs.lean and Challenge.lean
+    without importing FormalConjecturesUtil. The Lean proof of erdos_471.variants.ulam_seed is
+    conditional: erdos_471_ulam_seed_conditional takes h_goldbach (bare even Goldbach on
+    (21000, 4 * 10^18)) and h_ternary (distinct prime triples outside {2, 13, 17} summing to every
+    prime N > 4 * 10^18) as explicit theorem parameters rather than proving them inside Lean or
+    postulating them as axioms. Everything up through base coverage to 40000, all 384 unit residue
+    classes modulo 663, exclusion of {2, 13, 17}, the algebraic CRT reduction, strong induction,
+    and Euclid's infinitude of primes is proved unconditionally in Lean 4.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Nicolas Fernando Martini"
+  notes: >-
+    Mechanically checked by lake build (Lean 4 v4.37.0), leanchecker kernel replay of all local
+    modules, out-of-band axiom audit (scripts/lean_gate.py), scripts/check_axioms.lean,
+    scripts/check_statements.py (including negative controls), deterministic witness-table
+    reproducibility (scripts/gen_tables.py --check), and lake comparator against Challenge.lean and
+    Solution.lean. No human expert has audited the Lean source.
+
+alignment:
+  namespace: "Erdos471"
+  statements:
+    - source: "First stage for Ulam's seed: stage {3, 5, 7, 11} 1 = {3, 5, 7, 11, 19, 23}"
+      lean: "Erdos471.stage_one_exact"
+      module: "Solution"
+      status: "proved"
+      note: "Applies stage_one_exact_thm (Erdos471/Defs.lean); matches ulam_seed_first_stage upstream."
+    - source: "For every stage i, 2, 13, and 17 do not belong to stage {3, 5, 7, 11} i"
+      lean: "Erdos471.excluded_primes"
+      module: "Solution"
+      status: "proved"
+      note: "Applies excluded_primes_thm (Erdos471/Defs.lean)."
+    - source: "Stage monotonicity: for all Q and i <= j, stage Q i is a subset of stage Q j"
+      lean: "Erdos471.stage_monotone"
+      module: "Solution"
+      status: "proved"
+      note: "Applies stage_monotone_thm (Erdos471/Defs.lean)."
+    - source: "If a, b, c in stage Q i are pairwise distinct and p = a + b + c is prime, then p in stage Q (i + 1)"
+      lean: "Erdos471.mem_stage_of_distinct_prime_sum"
+      module: "Solution"
+      status: "proved"
+      note: "Applies mem_stage_of_distinct_prime_sum_thm (Erdos471/Defs.lean)."
+    - source: "Every prime p <= 40000 outside {2, 13, 17} lies in both stage {3, 5, 7, 11} p and stage {3, 5, 7, 11} 40000"
+      lean: "Erdos471.base_40000_complete"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional in Lean 4; applies base_40000_complete_thm (Erdos471/Base40000.lean)."
+    - source: "Every unit residue class r < 663 (Coprime r 663) has a prime representative a in (3, 19000] with a % 663 = r and a in stage {3, 5, 7, 11} a"
+      lean: "Erdos471.unit_classes_663"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional in Lean 4; applies unit_classes_663_thm (Erdos471/UnitClasses663.lean)."
+    - source: "For any cutoff D, bare bounded even Goldbach on (21000, D) implies every prime p <= D outside {2, 13, 17} lies in stage {3, 5, 7, 11} p and stage {3, 5, 7, 11} D"
+      lean: "Erdos471.crt_goldbach_reduction"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional algebraic CRT reduction; applies crt_goldbach_reduction_thm (Erdos471/CRTReduction.lean)."
+    - source: "Under bare bounded even Goldbach on (21000, 4 * 10^18) and ternary prime representations outside {2, 13, 17} for primes N > 4 * 10^18, ∀ B, ∃ i, B < (stage {3, 5, 7, 11} i).card"
+      lean: "Erdos471.erdos_471_ulam_seed_conditional"
+      module: "Solution"
+      status: "proved"
+      note: "Conditional on explicit parameters h_goldbach and h_ternary; applies erdos_471_ulam_seed_conditional_thm (Erdos471/UlamSeed.lean)."
+    - source: "Backing theorem of Erdos471.stage_one_exact"
+      lean: "Erdos471.stage_one_exact_thm"
+      module: "Erdos471.Defs"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.excluded_primes"
+      lean: "Erdos471.excluded_primes_thm"
+      module: "Erdos471.Defs"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.stage_monotone"
+      lean: "Erdos471.stage_monotone_thm"
+      module: "Erdos471.Defs"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.mem_stage_of_distinct_prime_sum"
+      lean: "Erdos471.mem_stage_of_distinct_prime_sum_thm"
+      module: "Erdos471.Defs"
+      status: "proved"
+    - source: "Every element of stage {3, 5, 7, 11} i is an odd prime >= 3 distinct from 13 and 17"
+      lean: "Erdos471.stage_ulam_invariant"
+      module: "Erdos471.Defs"
+      status: "proved"
+    - source: "Soundness of isPrimeSmall trial-division checker"
+      lean: "Erdos471.isPrimeSmall_sound"
+      module: "Erdos471.Primality"
+      status: "proved"
+    - source: "Completeness of isPrimeSmall for primes <= 40000"
+      lean: "Erdos471.isPrimeSmall_complete"
+      module: "Erdos471.Primality"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.base_40000_complete"
+      lean: "Erdos471.base_40000_complete_thm"
+      module: "Erdos471.Base40000"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.unit_classes_663"
+      lean: "Erdos471.unit_classes_663_thm"
+      module: "Erdos471.UnitClasses663"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.crt_goldbach_reduction"
+      lean: "Erdos471.crt_goldbach_reduction_thm"
+      module: "Erdos471.CRTReduction"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.erdos_471_ulam_seed_conditional"
+      lean: "Erdos471.erdos_471_ulam_seed_conditional_thm"
+      module: "Erdos471.UlamSeed"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib community, Lean FRO, the Formal Conjectures authors, the maintainers of erdosproblems.com,
+  and the authors of the published mathematical results cited above.

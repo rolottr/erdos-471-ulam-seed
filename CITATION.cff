@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Ulam's Seed Prime-Closure Base, CRT Reduction, and Conditional Closure (Erdős Problem #471)"
+type: software
+version: "0.1.0"
+date-released: "2026-12-21"
+license: "Apache-2.0"
+repository-code: "https://github.com/rolottr/erdos-471-ulam-seed"
+authors:
+  - given-names: "Nicolas Fernando"
+    family-names: "Martini"
+    email: "nmartini.dev@gmail.com"
+    alias: "rolottr"
+abstract: >-
+  Lean 4 kernel-verified formalization of the finite combinatorial base through 40000, the
+  384-class modulo-663 CRT reduction, and the conditional closure of Erdős Problem #471 for Ulam's
+  seed Q_0 = {3, 5, 7, 11} (matching Erdos471.erdos_471.variants.ulam_seed in
+  google-deepmind/formal-conjectures). Proves unconditionally in Lean 4 that stage {3, 5, 7, 11} 1
+  = {3, 5, 7, 11, 19, 23}, that 2, 13, and 17 never enter any stage, that every prime p <= 40000
+  outside {2, 13, 17} lies in both stage {3, 5, 7, 11} p and stage {3, 5, 7, 11} 40000, that all
+  384 unit residue classes modulo 663 have prime representatives in (3, 19000] already in the closure,
+  and that bare bounded even Goldbach on (21000, D) extends coverage to all eligible primes p <= D.
+  Derives the unbounded growth statement ∀ B, ∃ i, B < (stage {3, 5, 7, 11} i).card explicitly
+  parameterized by bounded even Goldbach on (21000, 4 * 10^18) and ternary prime representations
+  above 4 * 10^18 (no custom axioms, zero sorry in Solution).
+keywords:
+  - Erdős problems
+  - Erdős #471
+  - Ulam seed
+  - Lean 4
+  - additive number theory
+  - prime sums

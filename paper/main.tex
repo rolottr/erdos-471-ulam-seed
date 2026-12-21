@@ -1,0 +1,1549 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdfauthor={Nicolas Fernando Martini},
+  pdftitle={Unbounded Prime Growth from Ulam's Seed {3, 5, 7, 11}}
+}
+\allowdisplaybreaks
+% Allow pages to end short to prevent underfull-vbox warnings under amsart.
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\TT}{\mathbb{R}/\mathbb{Z}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\fm}{\mathfrak{m}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\main}{\mathrm{main}}
+\newcommand{\midarc}{\mathrm{mid}}
+\newcommand{\near}{\mathrm{near}}
+\newcommand{\far}{\mathrm{far}}
+\newcommand{\glob}{\mathrm{glob}}
+\newcommand{\env}{\mathrm{env}}
+\newcommand{\nr}{\mathrm{nr}}
+\newcommand{\tail}{\mathrm{tail}}
+\newcommand{\odd}{\mathrm{odd}}
+\newcommand{\aux}{\mathrm{aux}}
+\newcommand{\bil}{\mathrm{bil}}
+\newcommand{\surv}{\mathrm{surv}}
+\newcommand{\rem}{\mathrm{rem}}
+\newcommand{\blk}{\mathrm{blk}}
+\newcommand{\FB}{\operatorname{FB}}
+\newcommand{\gain}{\operatorname{gain}}
+\newcommand{\EE}{\mathbb{E}}
+
+\title[Unbounded Prime Growth from Ulam's Seed]{Unbounded Prime Growth from Ulam's Seed $\{3, 5, 7, 11\}$}
+\author{Nicolas Fernando Martini}
+\email{nmartini.dev@gmail.com}
+\date{December 21, 2026}
+\subjclass[2020]{Primary 11P32; Secondary 11N05, 11L20, 11B83}
+\keywords{Erd\H{o}s Problem \#471, Ulam's prime-closure seed, ternary Goldbach problem, circle method, Dirichlet $L$-functions, explicit prime bounds}
+
+\begin{document}
+
+\begin{abstract}
+Starting from a finite set $Q_0$ of primes, recursively form $Q_{i+1}$ by retaining $Q_i$ and adjoining every prime expressible as $a + b + c$ with $a, b, c \in Q_i$ pairwise distinct. While the existential question of Erd\H{o}s Problem~\#471---whether some finite prime seed generates infinitely many primes---was settled by Mrazovi\'c--Kova\v{c} and independently by Alon, Ulam's original fixed-seed question for $Q_0 = \{3, 5, 7, 11\}$ requires an explicit bridge between finite base coverage and an analytic ternary representation threshold.
+
+We resolve Ulam's fixed-seed problem: for $Q_0 = \{3, 5, 7, 11\}$, every prime $p \notin \{2, 13, 17\}$ satisfies $p \in Q_p$, whereas $2, 13, 17 \notin Q_i$ for all $i \ge 0$; in particular, $|Q_i| \to \infty$. Up to $D = 4 \cdot 10^{18}$, an explicit sieve base through $40000$ covers all $384$ unit residue classes modulo $663 = 3 \cdot 13 \cdot 17$ and reduces every prime $40000 < p \le D$ to bare bounded even Goldbach via a congruence shift that rules out $2, 13, 17$ and repeated summands. Above $D$, we establish a uniform positive ternary prime-triple weight inequality for every prime $N > D$ directly from the circle method, using compactly supported $C^{15}$ and $C^{23}$ weights at scale $x = \frac{160}{437}N$, conductor-dependent major arcs through $400000$, principal-component projection, a diagonalized divisor mean-square estimate, an unconditional signed-cancellation Type~I theorem uniform as $\log x \to \infty$, compressed-parity and extra-translate bilinear bounds, and a primitive-conductor energy lift across two strictly overlapping logarithmic regimes. The proof relies on exactly five published external results---Oliveira e Silva--Herzog--Pardi (2014), Platt--Trudgian (2021), Platt (2016, Theorem~7.1), Ramar\'e (1995, Lemma~3.5(1)), and Montgomery--Vaughan (1973, Lemma~7)---together with finite combinatorial and pure-integer outward-interval arithmetic verifications.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The main theorem}
+
+For any finite set $Q \subset \NN$, define one closure step by
+\[
+  \operatorname{step}(Q) := Q \cup \bigl\{\, p \text{ prime} : \exists\, a, b, c \in Q \text{ pairwise distinct with } p = a + b + c \,\bigr\},
+\]
+and iterate from a finite seed $Q_0$ by setting $Q_0(Q) = Q$ and $Q_{i+1}(Q) = \operatorname{step}(Q_i(Q))$ for $i \ge 0$, recording each prime once. Throughout this paper we study Ulam's fixed seed $Q_0 = \{3, 5, 7, 11\}$ and write $Q_i := Q_i(\{3, 5, 7, 11\})$.
+
+\begin{theorem}\label{thm:main}
+Let $Q_0 = \{3, 5, 7, 11\}$ and $Q_{i+1} = \operatorname{step}(Q_i)$ for $i \ge 0$.
+\begin{enumerate}
+\item[(i)] The primes $2$, $13$, and $17$ never enter $Q_i$ for any $i \ge 0$.
+\item[(ii)] Every prime $p \notin \{2, 13, 17\}$ satisfies $p \in Q_p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}\label{cor:ulam}
+For every $B \in \NN$ there exists $i \in \NN$ such that $|Q_i| > B$. In particular, $|Q_i| \to \infty$ as $i \to \infty$.
+\end{corollary}
+
+\begin{proof}
+By Euclid's theorem there exist $B + 1$ distinct primes $17 < p_0 < p_1 < \dots < p_B$. Set $i = p_B$. Since the sequence $(Q_j)_{j \ge 0}$ is nested and Theorem~\ref{thm:main}(ii) gives $p_j \in Q_{p_j} \subseteq Q_i$ for each $0 \le j \le B$, we have $|Q_i| \ge B + 1 > B$.
+\end{proof}
+
+\subsection{Background and prior work}
+
+In their 1980 monograph, Erd\H{o}s and Graham \cite[p.~94]{ErdosGraham1980} attributed to Ulam the question of whether starting from $Q_0 = \{3, 5, 7, 11\}$ and iteratively adjoining primes expressible as sums of three distinct existing elements produces an infinite set (listed as Problem~\#471 in Bloom's online database \cite{ErdosProblems471}).
+
+It is important to distinguish two formulations of Problem~\#471:
+\begin{itemize}
+\item \emph{The existential formulation:} Does there exist \emph{some} finite initial set $Q_0$ of primes such that $|Q_i(Q_0)| \to \infty$? As recorded in \cite{ErdosProblems471}, this was settled independently by Mrazovi\'c--Kova\v{c} and by Alon: by Vinogradov's three-primes theorem (with repeated summands easily excluded for large odd integers), taking $Q_0$ to consist of all primes up to a sufficiently large threshold $N_0$ guarantees that every prime $p > N_0$ is inductively adjoined.
+\item \emph{Ulam's fixed-seed formulation:} Starting specifically from $Q_0 = \{3, 5, 7, 11\}$, does $|Q_i| \to \infty$? This fixed-seed question is formalized in DeepMind's \emph{Formal Conjectures} repository \cite{FormalConjectures} as \texttt{Erdos471.}\allowbreak\texttt{erdos\_471.}\allowbreak\texttt{variants.}\allowbreak\texttt{ulam\_seed}. In January~2026 forum discussions on \cite{ErdosProblems471}, Adenwalla and Kova\v{c} observed that closing the fixed seed $\{3, 5, 7, 11\}$ reduces to establishing an explicit computable threshold $D$ above which every prime is a sum of three pairwise distinct primes avoiding $\{2, 13, 17\}$, together with verifying coverage of all primes below $D$ outside $\{2, 13, 17\}$.
+\end{itemize}
+Theorem~\ref{thm:main} and Corollary~\ref{cor:ulam} settle Ulam's fixed-seed problem completely by taking $D = 4 \cdot 10^{18}$ directly as the analytic threshold, with no intermediate Chinese remainder or short-interval propagation blocks above $D$.
+
+\subsection{External dependencies and computational verification}
+
+To keep the logical boundary completely transparent, our proof invokes \emph{exactly five} external published results, restricted strictly to the ranges listed in Table~\ref{tab:deps}. No external zero-free region, no external pointwise exponential-sum theorem, no external M\"obius mean-square bound, no Rosser--Schoenfeld totient bound, and no binary Goldbach result above $D = 4 \cdot 10^{18}$ are assumed.
+
+\begin{table}[ht]
+\centering
+\caption{The five external published results used and their exact scopes.}
+\label{tab:deps}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Section & Citation and locator & Exact scope used \\
+\midrule
+\S\ref{sec:base} & Oliveira e Silva--Herzog--Pardi \cite[p.~2033]{OliveiraHerzogPardi2014} & Bare even Goldbach, $21000 < d < 4\cdot 10^{18}$. \\
+\S\S\ref{sec:zeros}--\ref{sec:energy} & Platt--Trudgian \cite[Thm.~1]{PlattTrudgian2021} & $\zeta$-zeros, $|\Im\rho| \le 3\cdot 10^{12}$, on $\Re s = \frac12$. \\
+\S\S\ref{sec:weights}--\ref{sec:energy} & Platt \cite[Thm.~7.1]{Platt2016} & GRH for primitive $d \le 400000$, interior $T(q)$. \\
+\S\S\ref{sec:energy}--\ref{sec:minor} & Ramar\'e \cite[p.~659, Lem.~3.5(1)]{Ramare1995} & $G(y) \le \log y + 1.48$ for all $y \ge 1$. \\
+\S\S\ref{sec:energy}--\ref{sec:minor} & Montgomery--Vaughan \cite[p.~126, Lem.~7, (4.3)]{MontgomeryVaughan1973} & $G(y) \ge \log y + 1.07$ for all $y \ge 6$. \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All finite combinatorial checks through $40000$ and all explicit finite numerical inequalities (including the $64$-cell outward-interval sweep of Section~\ref{sec:minor_total}) are mechanically checked by a companion pure-integer outward-interval Python script (\texttt{verify\_471.py}, standard library only, no floating-point arithmetic), accompanied by a Lean~4 formalization of the finite base and the logical reduction to the analytic threshold, available in the companion repository \cite{CompanionRepo}. That script verifies only the finite base up to $40000$ and the explicit arithmetic/interval steps; it does not verify the five published external theorems in Table~\ref{tab:deps} or replace the analytic derivations proved in Sections~\ref{sec:zeros}--\ref{sec:conclusion}.
+
+\subsection{Notation and architecture of the proof}
+
+Throughout, $\log$ denotes the natural logarithm, $e(t) := \exp(2\pi i t)$, $\widehat f(\xi) := \int_{-\infty}^\infty f(t)e(\xi t)\,dt$, $\Lambda(p^k) = \log p$ for prime $p$ and $k \ge 1$ (and $\Lambda(n) = 0$ otherwise), $\psi_0(t) := \sum_{n \le t}\Lambda(n)$, $\varphi$ is Euler's totient, $\mu$ is the M\"obius function, $\omega(n)$ counts distinct prime factors of $n$, $\rad(n) := \prod_{p \mid n} p$, $\|t\| := \min_{n \in \ZZ}|t - n|$, $G_d(y) := \sum_{m \le y,\ (m,d)=1}\mu^2(m)/\varphi(m)$, and $G(y) := G_1(y)$. Every displayed finite decimal used in an inequality stands for the exact rational number it represents.
+
+The paper proceeds in six steps:
+\begin{itemize}
+\item \textbf{Section~\ref{sec:base} (Base through $D = 4 \cdot 10^{18}$):} Exact sieving through $40000$ gives distinct-triple witnesses for all $4196$ non-seed primes in $[2, 40000] \setminus \{2, 13, 17\}$ and hits all $384$ unit residue classes modulo $663$ in $(3, 19000]$. Choosing $a \equiv 443p \pmod{663}$ reduces every prime $40000 < p \le D$ to bare even Goldbach on $d = p - a \in (21000, D)$ while excluding $2, 13, 17$ and repetitions.
+\item \textbf{Section~\ref{sec:zeros} (Zero counts, explicit formula, dyadic prime mass):} From the completed Dirichlet $L$-function $\Xi(s,\chi)$ alone (using only $0 \le \Re\rho \le 1$ outside verified heights), we prove explicit zero-count bounds, a compact-support Mellin explicit formula without horizontal contour shifts, and the Platt--Trudgian dyadic prime mass estimate $2A(Y)/Y \le 1.02$ for $Y \ge 10^9$.
+\item \textbf{Section~\ref{sec:weights} (Compactly supported weights and major arcs through $400000$):} At scale $x = \frac{160}{437}N$ ($L = \log x > 41.828$), we construct compactly supported $C^{15}$ and $C^{23}$ weights $w, v$, prove $(w * w * v)(437/160)/E > 0.9331$, and split $\cM(R)$ ($R = 200000$) into $\cM_{\main} = \{q \le 1000,\, |\delta| \le 16\}$ and $\cM_{\midarc} = \cM(R) \setminus \cM_{\main}$, bounding $P_w$ only on $q \le 1000$ while exploiting Platt's conductor-dependent heights on $P_v$ across $q \le 400000$.
+\item \textbf{Section~\ref{sec:energy} (Arc energy, principal projection, net major bound):} We prove the arc-energy inequality, project out the principal component $H$ on $q \le 2Q = \sqrt{x/8}, |\delta| \le 2$ to leave residual energy $\int |Z|^2 \le (0.502 L - 0.02994) E x$, deduce a net major main term $\ge 2.101 E x^2$ after subtracting $H$-energy on $\cM_{\midarc}$, and bound the restoration of $H$ on $\fm$ by $< 0.015 E x^2$.
+\item \textbf{Section~\ref{sec:minor} (Minor arcs across Regimes~I and~II to $\infty$):} Partitioning $L > 41.828$ into two strictly overlapping regimes---Regime~I ($41.828 \le L \le 55.21296$) and Regime~II ($L \ge 55.212$)---we combine a diagonalized divisor mean-square estimate, odd-integer Poisson Type~I bounds in Regime~I, an unconditional signed-cancellation and factored-$(k,d)$ unimodal-progression Type~I theorem uniform to $L \to \infty$ in Regime~II, compressed-parity and extra-translate bilinear bounds, and a general primitive-conductor energy lift to keep minor plus restoration cost strictly below $2.025 E x^2$ in both regimes.
+\item \textbf{Section~\ref{sec:conclusion} (Exclusions, repetitions, and induction):} The supports of $w(\cdot/x)$ and $v(\cdot/x)$ exclude $\{2, 13, 17\}$ identically, and repeated-prime triples contribute less than $10^{-11} E x^2 < 0.003 E x^2$, leaving usable weight $> 0.073 E x^2 > 0.051 x^2 > 0$ that closes Theorem~\ref{thm:main} by strong induction.
+\end{itemize}
+
+\section{Base Coverage through \texorpdfstring{$D = 4 \cdot 10^{18}$}{D = 4 * 10\^{}18}}\label{sec:base}
+
+Set $D := 4 \cdot 10^{18}$. In this section we establish the entire base of the induction up to $D$, using Oliveira e Silva--Herzog--Pardi \cite{OliveiraHerzogPardi2014} solely in the bare form that every even integer $21000 < d < D$ is a sum of two primes.
+
+\begin{proposition}\label{prop:base}
+For the sequence $Q_0 = \{3, 5, 7, 11\}$, $Q_{i+1} = \operatorname{step}(Q_i)$:
+\begin{enumerate}
+\item[(i)] $2, 13, 17 \notin Q_i$ for all $i \ge 0$.
+\item[(ii)] Every prime $p \le D$ with $p \notin \{2, 13, 17\}$ satisfies $p \in Q_p \subseteq Q_D$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $Q_0$ consists of odd primes, every sum $a + b + c$ of three pairwise distinct elements of $Q_i$ is an odd integer, so $Q_i$ consists solely of odd primes for every $i \ge 0$ by induction. In particular $2 \notin Q_i$. Moreover, the smallest sum of three pairwise distinct odd primes is $3 + 5 + 7 = 15$ (which is composite), and every other triple of distinct odd primes sums to at least $3 + 5 + 11 = 19$. Hence $13, 17 \notin Q_i$ for all $i \ge 0$, proving~(i). Notice also that $(Q_i)_{i \ge 0}$ is nested ($Q_i \subseteq Q_{i+1}$), so whenever pairwise distinct primes $a \in Q_i$, $b \in Q_j$, $c \in Q_k$ sum to a prime $p = a + b + c$, we have $a, b, c \in Q_m$ for $m = \max(i, j, k)$, whence $p \in Q_{m+1}$.
+
+\smallskip
+\noindent\emph{Step~1: Exact finite base through $40000$.}
+By an exact sieve of Eratosthenes on $[2, 40000]$ (crossing out multiples of each prime from its square upward), there are exactly $4203$ primes in $[2, 40000]$, of which $4200$ lie outside $\{2, 13, 17\}$: namely the $4$ seed primes $Q_0 = \{3, 5, 7, 11\}$ and $4196$ non-seed primes. Starting with $A = \{3, 5, 7, 11\}$ and stepping through the $4196$ non-seed primes $p \in [2, 40000] \setminus (\{2, 13, 17\} \cup Q_0)$ in increasing order, direct search (verified in \texttt{verify\_471.py} \cite{CompanionRepo}) exhibits for every such $p$ three elements $a, b, c \in A$ with $a < b < c$ and $a + b + c = p$, and adjoins $p$ to $A$. At completion, $A = \{p \le 40000 \text{ prime} : p \notin \{2, 13, 17\}\}$, and direct reduction modulo $663 = 3 \cdot 13 \cdot 17$ verifies that
+\[
+  \{\, a \bmod 663 : a \in A,\ 3 < a \le 19000 \,\} = \{\, r \in [0, 663) : \gcd(r, 663) = 1 \,\}
+\]
+attains all $\varphi(663) = \varphi(3)\varphi(13)\varphi(17) = 384$ unit residue classes modulo $663$. Since each witness triple satisfies $a, b, c < p$, strong induction on $p \in A$ gives $a, b, c \in Q_{p-1}$, so $p \in Q_p$.
+
+\smallskip
+\noindent\emph{Step~2: Coverage of $40000 < p \le D$ via bare bounded even Goldbach.}
+Let $p$ be any prime with $40000 < p \le D$, and assume inductively that every prime $q < p$ outside $\{2, 13, 17\}$ lies in $Q_q$. Since $p > 17$, we have $\gcd(p, 663) = 1$. Because $443 = 2 \cdot 221 + 1 \equiv 1 \pmod{221}$ and $443 = 147 \cdot 3 + 2 \equiv -1 \pmod{3}$, we have $\gcd(443p, 663) = 1$. By Step~1 there exists $a \in A$ with $3 < a \le 19000$ and $a \equiv 443p \pmod{663}$. Put $d := p - a$. Then:
+\begin{itemize}
+\item $d$ is even (since $p$ and $a$ are odd), $d > 40000 - 19000 = 21000$, and $d < p \le D$ (verified in \texttt{verify\_471.py} across all $384$ unit classes at the monotone extremes $p = 40001$ and $p = D$, together with a single-class check for the chosen representative at the trial-division prime $p = 40009$);
+\item $d = p - a \equiv p - 443p = -442p \equiv 0 \pmod{221}$ and $2 \mid d$, so $442 = 2 \cdot 13 \cdot 17 \mid d$.
+\end{itemize}
+By Oliveira e Silva, Herzog, and Pardi \cite[p.~2033]{OliveiraHerzogPardi2014}, every even integer $d \in (21000, D)$ admits a representation $d = r + s$ with $r, s$ prime (assuming neither distinctness nor avoidance of any primes). We rule out every forbidden configuration:
+\begin{enumerate}
+\item $r, s \ne 2$: if $r = 2$, then $s = d - 2$ is even and exceeds $20998 > 2$, hence composite.
+\item $r, s \ne 13$: if $r = 13$, then $13 \mid (d - 13) = s$ and $s > 20987 > 13$, hence composite.
+\item $r, s \ne 17$: if $r = 17$, then $17 \mid (d - 17) = s$ and $s > 20983 > 17$, hence composite.
+\item $r \ne s$: if $r = s$, then $r = d/2$ is divisible by $13$ and exceeds $10500 > 13$, hence composite.
+\item $r, s \ne a$: if $r = a$, then $s = p - 2a > 40000 - 38000 = 2000 > 3$, while $p - 2a \equiv p - 2(-p) = 3p \equiv 0 \pmod{3}$, hence composite.
+\end{enumerate}
+Thus $a, r, s$ are pairwise distinct primes strictly smaller than $p$ and outside $\{2, 13, 17\}$. By the induction hypothesis and nesting, $a, r, s \in Q_{p-1}$, whence $p = a + r + s \in Q_p \subseteq Q_D$.
+\end{proof}
+
+\section{Zero Counts, Explicit Formula, and Dyadic Prime Mass}\label{sec:zeros}
+
+Let $\chi \pmod d$ be a primitive Dirichlet character of conductor $d \ge 1$ (with $d = 1$ giving $\zeta(s)$) and parity $a \in \{0, 1\}$, so $\chi(-1) = (-1)^a$. Its completed $L$-function is
+\[
+  \Xi(s, \chi) := [s(s-1)]^{\one_{d=1}} (d/\pi)^{(s+a)/2} \Gamma\!\left(\frac{s+a}{2}\right) L(s, \chi).
+\]
+By Mellin integration of the theta series $\sum_{n \ge 1} n^a \chi(n) e^{-\pi n^2 u/d}$ and Poisson summation on residue classes modulo $d$, $\Xi(s, \chi)$ is an entire function of order $1$ satisfying the functional equation relating $\Xi(s, \chi)$ to $\Xi(1 - s, \bar\chi)$. Combining conjugation $\overline{\Xi(s, \chi)} = \Xi(\bar s, \bar\chi)$ with the functional equation shows that the zeros of $\Xi(s, \chi)$ are symmetric under $\rho \mapsto 1 - \bar\rho$ and that $\Re(\Xi'/\Xi)(\frac12 + iy, \chi) = 0$ away from zeros. Because the Euler product of $L(s, \chi)$ converges absolutely on $\Re s > 1$, every zero $\rho$ of $\Xi(s, \chi)$ lies in the closed strip $0 \le \Re\rho \le 1$.
+
+Hereafter we call the zeros of $\Xi(s, \chi)$ the \emph{nontrivial zeros} of $L(s, \chi)$. Our general zero-count and high-zero estimates require only $0 \le \Re\rho \le 1$ (so $1 \le 2 - \Re\rho \le 2$), with no separate nonvanishing theorem on $\Re s = 1$; at verified heights $T$, the theorems of Platt--Trudgian \cite{PlattTrudgian2021} and Platt \cite{Platt2016} assert that all zeros of $\Xi(s, \chi)$ with $|\Im\rho| \le T$ lie on $\Re s = \frac12$. By Hadamard factorization and the vanishing of $\Re(\Xi'/\Xi)$ on $\Re s = \frac12$, we have for all $s \in \CC$ off the zeros:
+\[
+  \Re\frac{\Xi'}{\Xi}(s, \chi) = \sum_{\rho} \Re\frac{1}{s - \rho}.
+\]
+
+\begin{lemma}[Explicit zero counts and low-zero sums]\label{lem:zerocounts}
+Let $\chi \pmod d$ be a primitive Dirichlet character ($d \ge 1$) and let $Z_\chi(t)$ count nontrivial zeros $\rho$ of $L(s, \chi)$ with $|\Im\rho| \le t$ (with multiplicity).
+\begin{enumerate}
+\item[(i)] For every $y \in \RR$,
+\begin{equation}\label{eq:2a}
+  \sum_{\rho} \frac{2 - \Re\rho}{(2 - \Re\rho)^2 + (y - \Im\rho)^2}
+  \le \frac12 \log\bigl(d(|y| + 3)\bigr) + 2.3.
+\end{equation}
+\item[(ii)] Unconditionally (using only $0 \le \Re\rho \le 1$), for every $t \ge 20$,
+\begin{equation}\label{eq:2b}
+  Z_\chi(t) \le 2t\log(dt).
+\end{equation}
+\item[(iii)] If every nontrivial zero of $L(s, \chi)$ with $|\Im\rho| \le t$ lies on $\Re\rho = \frac12$, then
+\begin{equation}\label{eq:2c}
+  Z_\chi(t) \le \frac{t + 10}{2.8438}\bigl(\log(d(t + 13)) + 4.6\bigr),
+\end{equation}
+and for $t \ge 20$,
+\begin{equation}\label{eq:2d}
+  Z_\chi(t) \le 0.53\,t\bigl(\log(dt) + 5.11\bigr).
+\end{equation}
+In particular, under this critical-line hypothesis at $t = 20$, $Z_\chi(20) < 159$ for $d \le 1000$ and $Z_\chi(20) < 222$ for $d \le 400000$.
+\item[(iv)] For $\zeta(s)$ ($d = 1$), using Platt--Trudgian \cite[Thm.~1]{PlattTrudgian2021},
+\begin{equation}\label{eq:2e}
+  \sum_{|\gamma| \le 20,\ \zeta(\rho)=0} |\rho|^{-1} < 2,
+\end{equation}
+and for any $20 \le T \le 3 \cdot 10^{12}$,
+\begin{equation}\label{eq:2f}
+  \sum_{|\gamma| \le T,\ \zeta(\rho)=0} |\rho|^{-1} \le 2 + 2\log T + (\log T)^2 - (\log 20)^2.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} Evaluate $\Re(\Xi'/\Xi)(2 + iy, \chi)$ term by term. Since $t \mapsto (\log t)/t^2$ decreases on $[2, \infty)$,
+\[
+  \left|\frac{L'}{L}(2 + iy, \chi)\right|
+  \le \sum_{n \ge 2} \frac{\Lambda(n)}{n^2}
+  \le \frac{\log 2}{4} + \int_2^\infty \frac{\log t}{t^2}\,dt
+  = \frac{3\log 2 + 2}{4} < 1.02.
+\]
+For $d = 1$, the factor $s(s-1)$ contributes $\Re(\frac{1}{2+iy} + \frac{1}{1+iy}) = \frac{2}{4+y^2} + \frac{1}{1+y^2} \le 1.5$. For the digamma term at $z = (2 + a + iy)/2$ (where $\Re z \ge 1$ and $|z| \le (|y| + 3)/2$), Binet's integral representation
+\[
+  \psi(z) = \log z - \frac{1}{2z} - \int_0^\infty \left(\frac{1}{1 - e^{-t}} - \frac{1}{t} - \frac12\right) e^{-zt}\,dt
+\]
+together with $0 \le \frac{1}{1-e^{-t}} - \frac{1}{t} - \frac12 \le \frac{t}{12}$ for all $t > 0$ (equivalently $u\cosh u \le (1 + u^2/3)\sinh u$ at $u = t/2$) and $\Re(-1/(2z)) \le 0$ gives
+\[
+  \Re\psi(z) \le \log|z| + \int_0^\infty \frac{t}{12} e^{-(\Re z)t}\,dt
+  = \log|z| + \frac{1}{12(\Re z)^2} \le \log|z| + \frac{1}{12}.
+\]
+Summing $\frac12\log(d/\pi) + \frac12\Re\psi(z) + 1.5 + 1.02$ and using $-\frac12\log(2\pi) + \frac{1}{24} + 2.52 < 1.65 < 2.3$ yields \eqref{eq:2a}.
+
+\emph{(ii)} Integrate \eqref{eq:2a} over $y \in [-t-2, t+2]$. Each zero with $|\Im\rho| \le t$ satisfies $1 \le 2 - \Re\rho \le 2$ and contributes at least $2\arctan(2/(2 - \Re\rho)) \ge 2\arctan 1 = \pi/2$, while the right-hand side integrates to at most $2(t+2)(\frac12\log(dt) + 2.5)$ (as $\frac12\log((t+5)/t) \le \frac12\log(25/20) < 0.12 < 0.2$). Since $2(1 + 2/t)(\frac12 + 2.5/\log(dt)) < 2.94 < \pi$ for $t \ge 20$ and $d \ge 1$, we obtain \eqref{eq:2b}.
+
+\emph{(iii)} If all zeros with $|\Im\rho| \le t$ satisfy $2 - \Re\rho = \frac32$, integrate \eqref{eq:2a} over $y \in [-t-10, t+10]$. Each counted zero contributes at least
+\[
+  2\arctan\!\left(\frac{10}{3/2}\right)
+  = \pi - 2\arctan\!\left(\frac{3}{20}\right) = 2.84381275\ldots > 2.8438,
+\]
+while the right-hand side integrates to at most $(t + 10)(\log(d(t+13)) + 4.6)$, proving \eqref{eq:2c}. For $t \ge 20$, $\frac{t+10}{2.8438\,t} \le \frac{30}{20 \cdot 2.8438} < 0.528 < 0.53$ and $\log((t+13)/t) \le \log(33/20) < 0.51$, yielding \eqref{eq:2d}. At $t = 20$, \eqref{eq:2c} evaluates to $< 158.29 < 159$ for $d \le 1000$ and $< 221.49 < 222$ for $d \le 400000$.
+
+\emph{(iv)} For $d = 1$ at $s = 2$, every zero has $2 - \Re\rho \ge 1 > 0$, so every term of $\Re(\Xi'/\Xi)(2)$ is positive. Dropping all terms with $|\gamma| > 20$ first and then applying Platt--Trudgian \cite[Thm.~1]{PlattTrudgian2021} on $|\gamma| \le 20$ gives
+\[
+  \sum_{\substack{|\gamma| \le 20 \\ \zeta(\rho)=0}} \frac{1.5}{2.25 + \gamma^2}
+  \le \frac{\zeta'}{\zeta}(2) + \frac32 - \frac12\log\pi - \frac{\gamma}{2}
+  < 1.5 - 0.502 - 0.5723 - 0.2885 < 0.14,
+\]
+using $-\frac{\zeta'}{\zeta}(2) > \sum_{n \le 13}\Lambda(n)/n^2 > 0.502$, $\frac12\log\pi > 0.5723$, and $\gamma/2 > 0.2885$ (where $\gamma$ is Euler's constant). A zero at $\gamma = 0$ would contribute $2/3 > 0.14$, and any conjugate pair with $0 < |\gamma| \le 4.2$ would contribute at least $3/(2.25 + 4.2^2) > 0.150 > 0.14$; hence $|\gamma| > 4.2$ for every zero. On $[4.2, 20]$, $(2.25 + \gamma^2)/(1.5\gamma)$ increases with maximum $402.25/30 < 13.5$, so $\sum_{|\gamma| \le 20}|\rho|^{-1} < 13.5 \cdot 0.14 < 2$, proving \eqref{eq:2e}. Riemann--Stieltjes integration by parts on $(20, T]$ using \eqref{eq:2b} and dropping the nonpositive lower boundary term gives \eqref{eq:2f}.
+\end{proof}
+
+\begin{lemma}[Compact-support explicit formula]\label{lem:explicit}
+Let $\chi \pmod d$ be a primitive character ($d \ge 1$) with parity $a \in \{0, 1\}$, and let $F \in C_c^3((1, \infty))$ have $\supp(F) \subset [A, B]$ ($1 < A < B$), $F'''$ absolutely continuous, and $F^{(4)} \in L^1$. Writing $\mathcal{M} F(s) := \int_0^\infty F(t) t^{s-1}\,dt$ and $D_\chi := \one_{d=1}$, we have
+\begin{equation}\label{eq:3}
+  \sum_{n \ge 1} \Lambda(n)\chi(n) F(n)
+  = D_\chi \mathcal{M} F(1) - \sum_{\rho} \mathcal{M} F(\rho)
+    - \sum_{m \ge 0}{\vphantom{\sum}}' \mathcal{M} F(-a - 2m),
+\end{equation}
+where the primed sum omits $m = 0$ only when $d = 1$. The trivial-zero sum obeys
+\[
+  \sum_{m \ge 0}{\vphantom{\sum}}' |\mathcal{M} F(-a - 2m)|
+  \le \int_A^B |F(t)| \frac{t^{-1-a}}{1 - t^{-2}}\,dt.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $D_b(s) := (s-b)^{-1} - (2-b)^{-1}$. Subtracting the Hadamard logarithmic derivative of $\Xi(s, \chi)$ at $s = 2$ from its value at $s = 2 + iv$ removes all constants and yields
+\[
+  -\frac{L'}{L}(s, \chi)
+  = -\frac{L'}{L}(2, \chi) + D_\chi D_1(s) - \sum_{\rho} D_\rho(s)
+    - \sum_{m \ge 0}{\vphantom{\sum}}' D_{-a-2m}(s),
+\]
+where the $1/s$ term of $s(s-1)$ cancels $m = 0$ when $d = 1$. For every $b \in \{\rho\} \cup \{-a-2m\}$ and $s = 2 + iv$, we have $|s - b| \ge 1$ and $|2 - b| \le (1 + |v|)|s - b|$, so $|D_b(2 + iv)| \le |v|(1 + |v|)|2 - b|^{-2}$, which is summable over $b$ by \eqref{eq:2b}. Meanwhile, four integrations by parts give $|\mathcal{M} F(2 + iv)| \ll_F (1 + |v|)^{-4}$. Multiplying by $\mathcal{M} F(2 + iv)\,dv/(2\pi)$ and integrating term-by-term along $\Re s = 2$ by Fubini's theorem, all constants vanish by Mellin inversion since $F(1) = 0$, while $(s - b)^{-1} = \int_1^\infty t^{b-s-1}\,dt$ yields \eqref{eq:3} without any horizontal contour shift. The trivial-zero majorant follows by summing the geometric series $\sum_{m \ge 0} t^{-2m} = (1 - t^{-2})^{-1}$ inside the integral.
+\end{proof}
+
+\begin{lemma}[Dyadic prime mass]\label{lem:dyadic}
+Set $A(Y) := \psi_0(Y) - \psi_0(Y/2)$. Using Platt--Trudgian \cite[Thm.~1]{PlattTrudgian2021},
+\begin{equation}\label{eq:4}
+  \frac{2 A(Y)}{Y} \le 1.02 \qquad \text{for all } Y \ge 10^9.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $\eta = 0.004$, $\delta = \eta/4 = 0.001$, and let $d\mu_0(u) = \delta^{-1}\,du/u$ on $[1, e^\delta]$. Define $F := \one_{[e^{-\eta}Y/2,\,Y]} *_\times \mu_0^{*4}$ (four-fold multiplicative convolution). Then $0 \le F \le 1$, $F \equiv 1$ on $[Y/2, Y]$, $\supp(F) \subset [e^{-\eta}Y/2, e^\eta Y] \subset (1, \infty)$, $F$ satisfies the regularity hypotheses of Lemma~\ref{lem:explicit}, and
+\[
+  \mathcal{M} F(s) = \frac{Y^s - (e^{-\eta}Y/2)^s}{s}\left(\frac{e^{\delta s} - 1}{\delta s}\right)^4.
+\]
+Apply \eqref{eq:3} for $\zeta$ with Platt--Trudgian height $T = 3 \cdot 10^{12}$ and $T_1 = 2002 > (e^{0.001} + 1)/0.001$:
+\begin{itemize}
+\item \emph{Main term:} $\mathcal{M} F(1) = Y(1 - \frac12 e^{-0.004})\bigl(\frac{e^{0.001}-1}{0.001}\bigr)^4 < 0.502 \cdot 1.00201\,Y < 0.50301\,Y$.
+\item \emph{Zeros $|\gamma| \le T_1$:} Since $(1 + 2^{-1/2})e^{0.002} < 2$, we have $|\mathcal{M} F(\frac12 + i\gamma)| \le 2\sqrt{Y}/|\rho|$. By \eqref{eq:2f}, $\sum_{|\gamma| \le 2002} |\rho|^{-1} < 2 + 2(7.602) + 57.79 - 8.97 < 67$, contributing $< 134/\sqrt{10^9} < 0.00424$ per unit $Y$.
+\item \emph{Zeros $T_1 < |\gamma| \le 3 \cdot 10^{12}$:} Here $|\mathcal{M} F(\frac12 + i\gamma)| \le 2\sqrt{Y}\,T_1^4/|\gamma|^5$. By \eqref{eq:2b} and Stieltjes integration, $\sum_{|\gamma| > T_1} |\gamma|^{-5} \le 5\int_{T_1}^\infty 2t(\log t) t^{-6}\,dt = (2.5\log T_1 + 0.625)T_1^{-4}$, contributing $< (5\log 2002 + 1.25)/\sqrt{10^9} < 0.00127$ per unit $Y$.
+\item \emph{Zeros $|\gamma| > 3 \cdot 10^{12}$ and trivial zeros:} For $|\gamma| > T$, $|\mathcal{M} F(\rho)| \le 2 Y T_1^4/|\gamma|^5$ sums to $< 10^{-30} Y$; trivial zeros contribute $< 1 < 10^{-8} Y$.
+\end{itemize}
+Combining all terms yields $A(Y) \le (0.50301 + 0.00424 + 0.00127 + 10^{-7})Y < 0.5086\,Y < 0.51\,Y$, proving \eqref{eq:4}.
+\end{proof}
+
+\section{Compactly Supported Weights and Major Arcs}\label{sec:weights}
+
+From this point through Section~\ref{sec:conclusion}, $N > D = 4 \cdot 10^{18}$ is a \emph{prime}. Fix the single scale
+\[
+  x := \frac{160}{437}N,\qquad \frac{N}{x} = \frac{437}{160} = 2 + \frac{117}{160},\qquad L := \log x,\qquad L_0 := 41.828,\qquad z := \frac{L}{L_0}.
+\]
+Since $N > 4 \cdot 10^{18}$, we have $x > 1.46453 \cdot 10^{18}$, $\sqrt{x} > 1.2101 \cdot 10^9$, and $L > \log(4 \cdot 10^{18}) - \log(437/160) > 41.82806 > L_0$, so $z > 1$ and $\log(1.6 x) > 42.298$. Set $R := 200000$ (so $2R = 400000$) and $Q := \sqrt{x/32}$ (so $2Q = \sqrt{x/8}$).
+
+\subsection{Construction and exact convolution bounds for \texorpdfstring{$w$ and $v$}{w and v}}
+
+For $a > 0$ and integer $k \ge 1$, define the compactly supported $C^{k-1}$ probability density $b_{a,k}(u) := (2a I_k)^{-1}(1 - (u/a)^2)^k$ on $[-a, a]$ (zero outside), where $I_m := \int_0^1 (1 - u^2)^m\,du = \frac{(2m)!!}{(2m+1)!!}$. Note that $\Var(b_{a,k}) = a^2/(2k + 3)$.
+
+Let $g(t) := \frac{\pi}{4 a_0}\cos\bigl(\frac{\pi(t-1)}{2 a_0}\bigr)$ on $[1 - a_0, 1 + a_0]$ (zero outside) with $a_0 = 0.87$, and define
+\[
+  w(t) := (g * b_{0.12, 16})(t),\qquad
+  b(s) := b_{0.30, 24}(s - 1.30),\qquad
+  \eta(r) := 4\max\bigl(0,\, \log 2 - |\log(2r)|\bigr),
+\]
+\[
+  v(t) := \int_{1/4}^1 \eta(r)\,b(t/r)\,\frac{dr}{r}
+        = \int_{1.0}^{1.6} b(s)\,\eta(t/s)\,\frac{ds}{s} \qquad (t > 0),
+\]
+extended by $0$ for $t \le 0$. We record the basic analytic properties of $w$ and $v$:
+\begin{enumerate}
+\item \emph{Supports and derivative norms:} The cosine core $g$ is continuous, $g'$ has jumps of $\frac{\pi^2}{8 a_0^2}$ at $1 \pm a_0$, and $\int_{1-a_0}^{1+a_0}|g''(t)|\,dt = (\frac{\pi}{2 a_0})^2$, so $\|g''\|_{\TV} = \frac{\pi^2}{2 a_0^2} = 6.51975\ldots < 6.52 < 7.0$. By Young's inequality, $w \in C_c^{15}([0.01, 1.99])$ satisfies $w \ge 0$, $\int w = 1$, $w(2 - t) = w(t)$, $\|w\|_\infty \le \frac{\pi}{4 a_0} < 0.91$, $\|w'\|_1 \le \frac{\pi}{2 a_0} < 1.81$, $\|w'\|_\infty \le \frac{\pi^2}{8 a_0^2} < 1.63$, and $\|w''\|_1 < 6.52 < 7.0$.
+
+For $\eta$, observe that for $r \in [1/4, 1]$ we have the exact integral representation
+\[
+  \eta(r) = 4 \int_{\max(1/2,\, r)}^{\min(1,\, 2r)} \frac{du}{u},
+\]
+which is the exact probability density of $R = R_1 R_2$ for independent $R_1, R_2 \sim \operatorname{Unif}[1/2, 1]$. Directly, $\supp(\eta) = [1/4, 1]$, $\eta'(r) = 4/r$ on $(1/4, 1/2)$ and $-4/r$ on $(1/2, 1)$, so $\|\eta'\|_1 = 8\log 2 = 5.54517\ldots < 5.55$. The jumps of $\eta'$ at $1/4, 1/2, 1$ are $+16, -16, +4$ (total jump mass $36$), plus $\int_{1/4}^1 4 r^{-2}\,dr = 12$, giving $\|\eta''\|_{\TV} = 48$. Since $s \ge 1.0$ on $\supp(b)$, $v \in C_c^{23}([0.25, 1.60])$ obeys $v \ge 0$, $\int v = 1$, and
+\[
+  \|v\|_\infty \le 4\log 2 < 2.8,\qquad \|v'\|_1 \le 8\log 2 < 5.55,\qquad \|v''\|_1 \le 48.
+\]
+For $v_1(t) := v(t)\log t \in C_c^{23}([0.25, 1.60])$, $|\log t| \le \log 4 < 1.4$ and $1/t \le 4$ on $[0.25, 1.60]$ yield $\|v_1\|_1 \le \log 4 < 1.4$ and $\|v_1''\|_1 \le (\log 4)\|v''\|_1 + 8\|v'\|_1 + 16\|v\|_1 \le 160\log 2 + 16 < 127 < 130$.
+
+Crucially, every prime $p$ in the support of $w(\cdot/x)$ or $v(\cdot/x)$ satisfies $p \ge 0.01 x$. Since $x > 1.46453 \cdot 10^{18}$, we have both $0.01 x > 1.46 \cdot 10^{16} > 17$ and $0.01 x > \sqrt{x} > \sqrt{x/8} = 2Q$ (as $0.01\sqrt{x} > 1.21 \cdot 10^7 > 1$) uniformly for all $N > D$. Thus every supporting prime exceeds $17$ and is coprime to every modulus $q \le 2Q$.
+
+\item \emph{Energy $E := \int w^2$ and gradient ratio:} We have $\|g\|_2^2 = \frac{\pi^2}{16 a_0} = \frac{\pi^2}{13.92} \in (0.70902, 0.70903)$ and $\|g'\|_2^2 = \frac{\pi^2}{4 a_0^2}\|g\|_2^2$. By Plancherel and $1 - |\widehat b_{0.12,16}(\xi)|^2 = 1 - \EE[\cos(2\pi\xi(Y_1 - Y_2))] \le (2\pi\xi)^2 \frac{0.12^2}{35}$,
+\[
+  \|g\|_2^2 - E = \int |\widehat g(\xi)|^2\bigl(1 - |\widehat b_{0.12,16}(\xi)|^2\bigr)\,d\xi
+  \le \frac{0.0144}{35}\|g'\|_2^2 = \frac{0.0144\pi^2}{140 a_0^2}\|g\|_2^2 < 0.00135\,\|g\|_2^2.
+\]
+Since $|\widehat b_{0.12,16}| \le 1$ gives $E \le \|g\|_2^2$ and $\|w'\|_2^2 \le \|g'\|_2^2$, we obtain
+\begin{equation}\label{eq:5}
+  0.7080 < E < 0.7091,\qquad \frac{\|w'\|_2^2}{2E} \le \frac{\pi^2}{8 a_0^2(1 - 0.00135)} < 1.633.
+\end{equation}
+
+\item \emph{Global $H^1$ convolution lower bound at $N/x = 437/160$:} By Fubini's theorem on $\eta(r) = 4\int_{\max(1/2, r)}^{\min(1, 2r)} du/u$, the exact power moments of $\eta$ are
+\[
+  \int_{1/4}^1 r^k \eta(r)\,dr
+  = 4\int_{1/2}^1 \int_{1/2}^1 (u_1 u_2)^k\,du_1\,du_2
+  = \left(\frac{2(1 - 2^{-(k+1)})}{k+1}\right)^2 \qquad (k \ge 0).
+\]
+Hence $\int \eta = 1$, $\mu_\eta := \int r\eta(r)\,dr = \frac{9}{16}$, $\int r^2\eta(r)\,dr = \frac{49}{144}$, and $\Var_\eta = \frac{49}{144} - \frac{81}{256} = \frac{55}{2304}$. Since $v$ is the multiplicative convolution of $\eta$ and $b$ (where $\mu_b = \frac{13}{10}$ and $\Var_b = \frac{0.30^2}{51} = \frac{9}{5100}$), $v$ has mean $\mu_v = \frac{9}{16}\cdot\frac{13}{10} = \frac{117}{160}$ and exact variance
+\[
+  V_v = \frac{55}{2304}\cdot\frac{169}{100} + \frac{49}{144}\cdot\frac{9}{5100}
+      = \frac{160367}{3916800} = 0.04094337\ldots < 0.04095.
+\]
+For every $u \in \RR$, symmetry $w(2 - t) = w(t)$ and Cauchy--Schwarz on $w(t) - w(t - u) = \int_0^u w'(t - y)\,dy$ give
+\[
+  E - (w * w)(2 + u) = \frac12\int_{\RR}|w(t) - w(t - u)|^2\,dt \le \frac{u^2}{2}\|w'\|_2^2.
+\]
+Integrating against $v(s)\,ds$ with $u = \mu_v - s$ and using \eqref{eq:5} yields
+\begin{equation}\label{eq:6}
+\begin{aligned}
+  \frac{(w * w * v)(437/160)}{E}
+  &= \int v(s)\frac{(w * w)(2 + \mu_v - s)}{E}\,ds \\
+  &\ge 1 - \frac{\|w'\|_2^2}{2E}V_v
+   > 1 - 1.633 \cdot 0.04095 > 0.9331.
+\end{aligned}
+\end{equation}
+
+\item \emph{Fourier tail of $w$:} Directly, $\widehat g(\delta) = e(\delta)\frac{\cos(2\pi a_0 \delta)}{1 - (4 a_0 \delta)^2}$. For $|\delta| \ge 2$, $(4 a_0 \delta)^2 - 1 \ge ((3.48)^2 - 0.25)\delta^2 > 11.86\,\delta^2$, so $|\widehat w(\delta)| \le |\widehat g(\delta)| \le (11.86\,\delta^2)^{-1}$. Integrating gives
+\begin{equation}\label{eq:7}
+  \int_{|\delta| > 2} |\widehat w(\delta)|^2\,d\delta
+  \le 2\int_2^\infty \frac{d\delta}{11.86^2\,\delta^4} = \frac{1}{12 \cdot 11.86^2} < 0.00060 < 0.0009\,E,
+\end{equation}
+and similarly $\int_{|\delta| > 16} |\widehat w(\delta)|^2\,d\delta \le \frac{2}{3 \cdot 11.86^2 \cdot 16^3} < 1.2 \cdot 10^{-6}$.
+\end{enumerate}
+
+\subsection{Rodrigues bounds, Van der Corput lemma, and major-arc decomposition}
+
+For $f \in \{w, v\}$ set $P_f(\alpha) := \sum_p (\log p) f(p/x) e(\alpha p)$. For $r \ge 1$ define the nested arcs
+\[
+  \cM(r) := \left\{\, \alpha \bmod 1 : \left|2\alpha - \frac{a}{q}\right| \le \frac{8r}{qx} \text{ for some reduced } \frac{a}{q},\ 1 \le q \le r \,\right\}.
+\]
+In $\alpha$-coordinates, $\alpha = a_0/q_0 + \delta/x$ with odd $q_0 \le r$ and $|\delta| \le 4r/q_0$, or even $q_0 \le 2r$ and $|\delta| \le 8r/q_0$. For $Q = \sqrt{x/32}$, the $2\alpha$-arcs of $\cM(Q)$ are strictly pairwise disjoint since $\frac{8Q}{q_1 x} + \frac{8Q}{q_2 x} \le \frac{16 Q^2}{q_1 q_2 x} = \frac{1}{2 q_1 q_2} < \frac{1}{q_1 q_2}$. On reduced $\alpha = a/q + \delta/x$, put $M_f(a/q + \delta/x) := x\frac{\mu(q)}{\varphi(q)}\widehat f(\delta)$. Partition $\cM(R)$ ($R = 200000$) into two disjoint parts:
+\[
+  \cM_{\main} := \bigl\{\, \alpha = a/q + \delta/x \in \cM(R) : q \le 1000,\ |\delta| \le 16 \,\bigr\},\qquad
+  \cM_{\midarc} := \cM(R) \setminus \cM_{\main}.
+\]
+
+\begin{lemma}[Rodrigues derivative bounds]\label{lem:rodrigues}
+We have $\|w^{(j)}\|_1 \le 2 \cdot 114^j$ for all $0 \le j \le 16$, and $\|b^{(j)}\|_1 \le 2.1 \cdot 66^j$ for all $0 \le j \le 24$.
+\end{lemma}
+
+\begin{proof}
+By Rodrigues' formula $P_k(t) = \frac{(-1)^k}{2^k k!}\frac{d^k}{dt^k}[(1 - t^2)^k]$ and $\int_{-1}^1 P_k(t)^2\,dt = \frac{2}{2k+1}$, we have $\sqrt{2a}\,\|b_{a,k}\|_2 = \sqrt{I_{2k}/I_k^2} =: A_0 > 1$ and $\sqrt{2a}\,\|b_{a,k}^{(k)}\|_2 = \frac{(2/a)^k k!}{I_k\sqrt{2k+1}}$. By Cauchy--Schwarz, Plancherel, and H\"older's inequality (exponents $\frac{k}{k-j}$ and $\frac{k}{j}$), whenever $I_k\sqrt{2k+1} > 1$,
+\[
+  \|b_{a,k}^{(j)}\|_1 \le \sqrt{2a}\,\|b_{a,k}^{(j)}\|_2
+  \le A_0^{1-j/k}(I_k\sqrt{2k+1})^{-j/k}\left(\frac{2}{a}(k!)^{1/k}\right)^j
+  \le A_0\left(\frac{2}{a}(k!)^{1/k}\right)^j
+\]
+for $0 \le j \le k$. For $k = 16, a = 0.12$: $I_{16} > 0.2165$, $I_{16}\sqrt{33} > 1.24 > 1$, $I_{32}/I_{16}^2 < 3.31 < 4$ ($A_0 < 2$), and $\frac{2}{0.12}(16!)^{1/16} < 113.4 < 114$; Young's inequality gives $\|w^{(j)}\|_1 \le \|b_{0.12,16}^{(j)}\|_1 \le 2 \cdot 114^j$. For $k = 24, a = 0.30$: $I_{24} > 0.1781$, $I_{24}\cdot 7 > 1.24 > 1$, $I_{48}/I_{24}^2 < 4.01 < 4.41$ ($A_0 < 2.1$), and $\frac{2}{0.30}(24!)^{1/24} < 65.4 < 66$.
+\end{proof}
+
+\begin{lemma}[Nonstationary-safe Van der Corput bound]\label{lem:vdc}
+Let $\psi \in C^1([A, C])$ satisfy $\psi(A) = \psi(C) = 0$ with $0 < A < C \le u_{\max}$, and let $\phi(u) = 2\pi \delta' u + \gamma \log u$ ($\gamma \ne 0$). Then
+\begin{equation}\label{eq:8}
+  \left|\int_A^C \psi(u) e^{i\phi(u)}\,du\right|
+  \le 2\sqrt{2\|\psi\|_\infty\bigl(4\|\psi\|_\infty + \|\psi'\|_1\bigr)}\,\frac{u_{\max}}{\sqrt{|\gamma|}}.
+\end{equation}
+In particular, writing $I_f(\gamma) := \int f(u) e(\delta u) u^{-1/2 + i\gamma}\,du$, we have $|I_w(\gamma)| < 23.9|\gamma|^{-1/2} < 29/\sqrt{|\gamma|}$ and $|I_v(\gamma)| < 43.48|\gamma|^{-1/2} < 48/\sqrt{|\gamma|}$ for all $\gamma \ne 0$, while $|I_w(\gamma)| < 1.80$ and $|I_v(\gamma)| \le 2$ for all $\gamma \in \RR$.
+\end{lemma}
+
+\begin{proof}
+Here $\phi''(u) = -\gamma/u^2$ has constant sign and $|\phi''(u)| \ge \lambda := |\gamma|/u_{\max}^2 > 0$, so $\phi'$ is strictly monotone. For $\eta > 0$, $S_\eta := \{u \in [A, C] : |\phi'(u)| < \lambda\eta\}$ is empty or a single relative-open subinterval of length at most $2\eta$ (by the mean value theorem), contributing at most $2\eta\|\psi\|_\infty$. On $[A, C] \setminus S_\eta$ (at most two closed intervals $J_r$ on which $|\phi'| \ge \lambda\eta$ and $\phi', \phi''$ have constant sign), integrating $e^{i\phi} = (i\phi')^{-1}(e^{i\phi})'$ by parts (with $\psi(A) = \psi(C) = 0$ and $\int_{J_r}|\phi''|/(\phi')^2 \le 1/(\lambda\eta)$) contributes at most $(4\|\psi\|_\infty + \|\psi'\|_1)/(\lambda\eta)$. Optimizing over $\eta > 0$ gives \eqref{eq:8}.
+
+For $\psi_w(u) = w(u)u^{-1/2}$ on $[0.01, 1.99]$ ($u_{\max} = 2$), write $M_1 := \frac{\pi}{2 a_0} < 1.81 \ge \|w'\|_1$ and $M_\infty := \frac{\pi^2}{8 a_0^2} < 1.63 \ge \|w'\|_\infty$. Since $w(0) = 0$, we have $w(u) \le \min(0.91, M_\infty u)$, which gives $\|\psi_w\|_\infty \le \sqrt{\|w\|_\infty M_\infty} < 1.22$. Differentiating gives $\psi_w'(u) = w'(u)u^{-1/2} - \frac12 w(u)u^{-3/2}$. By Tonelli on $w(u) = \int_0^u w'(t)\,dt$,
+\[
+  \frac12\int_0^2 w(u)u^{-3/2}\,du
+  \le \int_0^2 |w'(t)|\bigl(t^{-1/2} - 2^{-1/2}\bigr)\,dt
+  \le \int_0^2 |w'(t)|t^{-1/2}\,dt,
+\]
+so $\|\psi_w'\|_1 \le 2\int_0^2 |w'(u)|u^{-1/2}\,du$. Splitting $(0, 2]$ at $\delta := M_1/(2 M_\infty) \in (0, 2)$ yields
+\[
+  \int_0^2 |w'(u)|u^{-1/2}\,du
+  \le M_\infty\int_0^\delta u^{-1/2}\,du + \delta^{-1/2}\int_\delta^2 |w'(u)|\,du
+  \le 2 M_\infty\sqrt{\delta} + \frac{M_1}{\sqrt{\delta}}
+  = 2\sqrt{2 M_\infty M_1},
+\]
+whence $\|\psi_w'\|_1 \le 4\sqrt{2 M_\infty M_1} < 9.72$. Substituting $1.22$ and $9.72$ into \eqref{eq:8} gives
+\[
+  |I_w(\gamma)|
+  \le 4\sqrt{2(1.22)(4 \cdot 1.22 + 9.72)}\,|\gamma|^{-1/2}
+  < 23.88\,|\gamma|^{-1/2} < 23.9\,|\gamma|^{-1/2} < \frac{29}{\sqrt{|\gamma|}},
+\]
+while splitting at $u = 1/2$ yields $|I_w(\gamma)| \le 1.63 \cdot \frac23 \cdot 2^{-3/2} + \sqrt{2} < 1.80$.
+
+For $\psi_v(u) = v(u)u^{-1/2}$ ($u_{\max} = 1.60$): the $b$-representation gives
+\[
+  \psi_v(u) = \int_{1.0}^{1.6} b(s)s^{-3/2}\psi_\eta(u/s)\,ds,
+  \qquad \psi_\eta(r) := \eta(r)r^{-1/2}\ \ (r \in [1/4, 1]).
+\]
+Directly, $\psi_\eta' > 0$ on $(1/4, 1/2)$ and $\psi_\eta' < 0$ on $(1/2, 1)$, so $\|\psi_\eta\|_\infty = 4\sqrt{2}\log 2 < 3.922$ and $\|\psi_\eta'\|_1 = 2\|\psi_\eta\|_\infty < 7.843$. Since $s \ge 1.0$, changing variables $r = u/s$ preserves these bounds for $\psi_v$, and \eqref{eq:8} yields
+\[
+  |I_v(\gamma)|
+  \le 3.2\sqrt{2(3.922)(4 \cdot 3.922 + 7.843)}\,|\gamma|^{-1/2}
+  < 43.48\,|\gamma|^{-1/2} < \frac{48}{\sqrt{|\gamma|}},
+\]
+while $u^{-1/2} \le 2$ on $[0.25, 1.60]$ gives $|I_v(\gamma)| \le 2\|v\|_1 = 2$.
+\end{proof}
+
+\subsection{Conductor-dependent explicit-formula bounds on \texorpdfstring{$\cM_{\main}$ and $\cM_{\midarc}$}{M\_main and M\_mid}}
+
+Every denominator $q$ occurring in $\cM(R)$ is either odd with $q \le R = 200000$ or even with $q \le 2R = 400000$. For every such $q$, define
+\[
+  T(q) := \begin{cases}
+    99 \cdot 10^6 / q & \text{if } q \text{ is odd } (q \le 200000),\\
+    \max\bigl(99 \cdot 10^6 / q,\ 199 + 74 \cdot 10^6 / q\bigr) & \text{if } q \text{ is even } (q \le 400000).
+  \end{cases}
+\]
+By Platt \cite[Thm.~7.1]{Platt2016} (for primitive $1 < d \le 400000$) and Platt--Trudgian \cite[Thm.~1]{PlattTrudgian2021} (for $d = 1$), every nontrivial zero of $L(s, \chi^*)$ for every primitive conductor $d \mid q$ with $|\gamma| \le T(q)$ lies on $\Re\rho = \frac12$: indeed, if $q$ is odd then $99 \cdot 10^6/q < 10^8/d$; if $q$ is even and $d \mid q$ is odd then $d \le q/2$ gives $10^8/d \ge 2 \cdot 10^8/q > T(q)$ (since $199q + 74 \cdot 10^6 \le 153.6 \cdot 10^6 < 2 \cdot 10^8$); and if $d$ is even then $d \le q$ gives $\max(10^8/d, 200 + 7.5 \cdot 10^7/d) > T(q)$. All heights are strictly interior, with $T(q) \ge 384$ for even $q \le 400000$, $T(q) \ge 495$ for odd $q \le 200000$, and $T(q) \ge 99000$ for $q \le 1000$.
+
+Since every prime in $\supp(f(\cdot/x))$ exceeds $0.01 x > 2Q \ge q$, expanding $e(ap/q)$ in Dirichlet characters modulo $q$ yields
+\[
+  P_f\!\left(\frac{a}{q} + \frac{\delta}{x}\right) - M_f\!\left(\frac{a}{q} + \frac{\delta}{x}\right)
+  = \frac{1}{\varphi(q)}\sum_{\chi \pmod q} \chi(a)\tau(\bar\chi)\,\cE_f(\chi^*, \delta),
+\]
+where $\cE_f(\chi^*, \delta)$ comprises the nontrivial zeros, trivial zeros, and proper prime powers from applying Lemma~\ref{lem:explicit} to $F(t) = f(t/x) e(\delta t/x)$. By character orthogonality, $\sum_{\chi \pmod q}|\tau(\bar\chi)|^2 = \varphi(q)^2$, so Cauchy--Schwarz gives $\frac{1}{\varphi(q)}\sum_{\chi \pmod q}|\tau(\bar\chi)| \le \sqrt{\varphi(q)} \le \sqrt{q}$.
+
+For $v$, substituting $v(t/x) = \int_{1/4}^1 \eta(r) b(t/(rx))\,dr/r$ and $t = rxu$ inside each individual Mellin transform yields
+\[
+  \frac{1}{x}\mathcal{M}\bigl(v(\cdot/x)e(\delta\cdot/x)\bigr)(\rho)
+  = \int_{1/4}^1 \eta(r)\,(rx)^{\rho - 1}\left(\int_{1.0}^{1.6} b(u) e(r\delta u) u^{\rho - 1}\,du\right)dr.
+\]
+Integrating the inner integral by parts $24$ times via Lemma~\ref{lem:rodrigues} (using $|r\delta| \le |\delta|$, $u^{\beta + 23} \le 1.6^{24}$, and $\int \eta = 1$) gives for all $0 \le \beta = \Re\rho \le 1$:
+\[
+  \frac{|\mathcal{M} F_v(\rho)|}{x} \le 2.1\left(\frac{1.6(66 + 2\pi|\delta|)}{|\gamma|}\right)^{24},
+\]
+and when $\beta = \frac12$, $(rx)^{-1/2} \le 2 x^{-1/2}$ yields $|\mathcal{M} F_v(\frac12 + i\gamma)|/\sqrt{x} \le 4.2\bigl(\frac{1.6(66 + 2\pi|\delta|)}{|\gamma|}\bigr)^{24}$. Similarly, for $w$ with $k = 16$ integrations by parts, $|\mathcal{M} F_w(\rho)|/x \le 2\bigl(\frac{2(114 + 2\pi|\delta|)}{|\gamma|}\bigr)^{16}$.
+
+Two uniform small errors hold across all $q \le 400000$:
+\begin{itemize}
+\item \emph{Trivial zeros:} $\frac{1}{x}\sum'_{m \ge 0}|\mathcal{M} F(-a-2m)| \le \frac{1}{x}\int_{0.01}^2 \frac{|f(u)|}{u(1 - (ux)^{-2})}\,du < \frac{101}{x}$; multiplied by $\sqrt{q} \le 633$, this is $< 5 \cdot 10^{-14}$.
+\item \emph{Proper prime powers:} Using $\psi_0(t) \le 1.5 t$ (proved elementary in Section~\ref{sec:minor_elem}) and the decrease of $(\log(2t))/t^{1/6}$ for $t > \frac12 e^6$, uniformly for $x \ge x_0 := 1.46453 \cdot 10^{18}$,
+\[
+  \sum_{\substack{p^k \le 2x \\ k \ge 2}} \log p
+  \le \psi_0(\sqrt{2x}) + (\log_2(2x) - 2)\psi_0((2x)^{1/3})
+  \le \left(1.5\sqrt{2} + \frac{1.5 \cdot 2^{1/3}\log(2x_0)}{(\log 2)x_0^{1/6}}\right)\sqrt{x}
+  < 2.24\sqrt{x}.
+\]
+Multiplying by $\|f\|_\infty \le 2.8$ and $\sqrt{q} \le 633$ and dividing by $x$ gives $< 3.3 \cdot 10^{-6} < 4 \cdot 10^{-6}$.
+\end{itemize}
+
+For high zeros, Stieltjes integration with \eqref{eq:2b} gives $\sum_{|\gamma| > T}|\gamma|^{-k} \le \frac{2k}{k-1}T^{1-k}(\log(dT) + \frac{1}{k-1})$. For $k = 16$ (used exclusively on $q \le 1000$), $dT(q) \le qT(q) = 99 \cdot 10^6$ gives $\frac{32}{15}(\log(99 \cdot 10^6) + \frac{1}{15}) < 39.42 < 40$; for $k = 24$ (all $q$ in $\cM(R)$), $dT(q) \le qT(q) \le 153.6 \cdot 10^6$ gives $\frac{48}{23}(\log(153.6 \cdot 10^6) + \frac{1}{23}) < 39.43 < 40$.
+
+For critical-line low zeros ($|\gamma| \le T$), suppose $|I(\gamma)| \le M_0$ on $|\gamma| \le 20$, $|I(\gamma)| \le C_1|\gamma|^{-1/2}$ on $20 < |\gamma| \le H$, and $|I(\gamma)| \le C_2|\gamma|^{-2}$ on $H < |\gamma| \le T$, with $20 \le H \le T$ and $\Delta_H := C_1 H^{-1/2} - C_2 H^{-2} \ge 0$. Let $Z_U(t) := 0.53\,t(\log(dt) + 5.11)$ be the increasing upper majorant from \eqref{eq:2d}. Integrating by parts on $(20, H]$ and $(H, T]$ produces $-C_1 20^{-1/2}Z_\chi(20) \le 0$, the interior jump $\Delta_H Z_\chi(H) \le \Delta_H Z_U(H)$, and the upper boundary term $+C_2 T^{-2} Z_\chi(T)$. Since $Z_\chi(T) \le Z_U(T)$ and $Z_U(t)$ is increasing on $[T, \infty)$, this boundary term satisfies
+\[
+  C_2 T^{-2} Z_\chi(T) \le C_2 T^{-2} Z_U(T) \le 2 C_2 \int_T^\infty Z_U(t) t^{-3}\,dt,
+\]
+which merges with $2 C_2 \int_H^T Z_U(t) t^{-3}\,dt$ into $2 C_2 \int_H^\infty Z_U(t) t^{-3}\,dt = \frac{1.06 C_2}{H}(\log(dH) + 6.11)$ without extending the critical-line hypothesis past $T$. Evaluating $\frac{C_1}{2}\int_{20}^H Z_U(t)t^{-3/2}\,dt$ yields the Stieltjes bound
+\begin{equation}\label{eq:S}
+\begin{aligned}
+  \sum_{|\gamma| \le T} |I(\gamma)|
+  &\le M_0 Z_\chi(20) + \Delta_H Z_U(H) \\
+  &\quad + 0.53\,C_1\Bigl[\sqrt{H}\bigl(\log(dH) + 3.11\bigr) - \sqrt{20}\bigl(\log(20d) + 3.11\bigr)\Bigr] \\
+  &\quad + \frac{1.06\,C_2}{H}\bigl(\log(dH) + 6.11\bigr).
+\end{aligned}
+\end{equation}
+Notice also that by Leibniz's rule $\|(f e(\delta\cdot))''\|_1 \le \|f''\|_1 + 4\pi|\delta|\|f'\|_1 + (2\pi\delta)^2\|f\|_1$:
+\begin{itemize}
+\item for $w$ with $|\delta| \le 16$: $\|(w e(\delta\cdot))''\|_1 < 10478 < 10480$, times $2^{3/2} < 2.83$ gives $|I_w(\gamma)| \le 29660/|\gamma|^2$;
+\item for $v$ with $|\delta| \le 16$: $\|(v e(\delta\cdot))''\|_1 < 11271 < 11280$, times $1.6^{3/2} < 2.03$ gives $|I_v(\gamma)| \le 22900/|\gamma|^2$;
+\item for $v$ with $|\delta| \le 2$: $\|(v e(\delta\cdot))''\|_1 \le 48 + 8\pi(8\log 2) + 16\pi^2 < 346 < 347$, times $2.03$ gives $|I_v(\gamma)| \le 705/|\gamma|^2$.
+\end{itemize}
+
+\begin{proposition}[Major-arc error bounds]\label{prop:major_errors}
+For every prime $N > D$ and $\alpha = a/q + \delta/x \in \cM(R)$:
+\begin{enumerate}
+\item[(1)] On $\cM_{\main}$ ($q \le 1000, |\delta| \le 16$): $|P_w(\alpha) - M_w(\alpha)| < 0.00033\,x$ and $|P_v(\alpha) - M_v(\alpha)| < 0.00042\,x$.
+\item[(2)] On $\cM_{\midarc}$ with $|\delta| \le 2$: $|P_v(\alpha)| \le 0.0044\,x$ for $1000 < q \le 10000$, and $|P_v(\alpha)| \le 0.0014\,x$ for $10000 < q \le 400000$.
+\item[(3)] On $\cM_{\midarc}$ with $|\delta| > 2$:
+\begin{equation}\label{eq:9}
+  \frac{|P_v(\alpha)|}{x} \le 0.0070 + 0.0160\,e^{-20.914(z - 1)}.
+\end{equation}
+\item[(4)] At $q = 1$: $|P_w(\delta/x) - x\widehat w(\delta)| < 10^{-6} x \ll 0.0001 x$ for $|\delta| \le 2$, and $|P_v(0) - x| < 2 \cdot 10^{-7} x \ll 0.0004 x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(1)} Here $T(q) = 99 \cdot 10^6/q \ge 99000$. For high zeros of $w$ ($k = 16$), $c_w(q) = 2(114 + 32\pi)/T(q) \le 0.0044$ and $T(q)\sqrt{q}\,c_w(q)^{16} \propto q^{15.5}$ peaks at $q = 1000$, costing $\le 2 \cdot 40 \cdot 99000 \cdot \sqrt{1000} \cdot (0.0044)^{16} < 10^{-29}$; for $v$ ($k = 24$), $c_v < 0.0027$ costs $< 10^{-53}$. For low zeros via \eqref{eq:S} ($d \le 1000, Z_\chi(20) < 159$): with $(M_0, C_1, C_2, H) = (1.80, 29, 29660, 102)$ for $w$ we get $\sum_{|\gamma| \le T}|I_w(\gamma)| < 7122 < 7200$; with $(2.00, 48, 22900, 62)$ for $v$ we get $\sum_{|\gamma| \le T}|I_v(\gamma)| < 8457 < 8600$. Multiplying by $\sqrt{1000}/\sqrt{x} < 31.63/(1.2101 \cdot 10^9)$ and adding prime powers ($< 1.1 \cdot 10^{-6}$) gives $|P_w - M_w|/x < 0.00019 < 0.00033$ and $|P_v - M_v|/x < 0.00023 < 0.00042$.
+
+\emph{(2)} Here $1000 < q \le 400000$ and $|\delta| \le 2$. For high zeros ($k = 24$): on $1000 < q \le 126000$, $c_v < 0.160$ and $T\sqrt{q} < 3.13 \cdot 10^6$ give $< 3 \cdot 10^{-11}$; on odd $126000 < q \le 200000$, $c_v < 0.255$ gives $< 10^{-6}$; on even $126000 < q \le 400000$, $T(q) = 199 + 74 \cdot 10^6/q \ge 384$, $c_v \le 1.6(66 + 4\pi)/384 < 0.328$, and convexity of $u \mapsto 199u + 74 \cdot 10^6/u$ gives $T(q)\sqrt{q} < 2.80 \cdot 10^5$, costing $\le 2.1 \cdot 40 \cdot 2.80 \cdot 10^5 \cdot (0.328)^{24} < 0.000057 < 0.00006$. For low zeros, \eqref{eq:2c} gives $Z_\chi(20) < 222$, and \eqref{eq:S} with $H = 20, C_1 = 0, C_2 = 1$ gives $\sum_{20 < |\gamma| \le T}|\gamma|^{-2} \le 0.053(\log(8 \cdot 10^6) + 6.11) < 1.167$, so $\sum_{|\gamma| \le T}|I_v(\gamma)| \le 444 + 705(1.167) = 1266.735 < 1268$. Combined with $|M_v|/x \le 1/\varphi(q)$ and prime powers ($< 4 \cdot 10^{-6}$):
+\begin{itemize}
+\item on $1000 < q \le 10000$, $\min \varphi(q) = 240$ (attained at $1050$), so $1/\varphi(q) < 0.0042$ and low zeros cost $< 100 \cdot 1268/(1.2101 \cdot 10^9) < 0.00011$, giving $|P_v|/x \le 0.0044$;
+\item on $10000 < q \le 400000$, $\min \varphi(q) = 2304$ (attained at $10080$), so $1/\varphi(q) < 0.0006$, low zeros cost $< 633 \cdot 1268/(1.2101 \cdot 10^9) < 0.00068$, and high zeros $< 0.00006$, giving $|P_v|/x \le 0.0014$.
+\end{itemize}
+
+\emph{(3)} Here $|\delta| > 2$ and $|\delta| \le B$, where $B = 4R/q$ (odd $q$) or $8R/q$ (even $q$). For high zeros ($k = 24$, $c_v(q) = 1.6(66 + 2\pi B)/T(q)$): on $q \le 1000$, $c_v < 0.164$ costs $< 10^{-8}$; on $1000 < q \le 126000$, $c_v < 0.298$ costs $< 0.00007$; on odd $126000 < q \le 200000$, $c_v < 0.296$ costs $< 10^{-5}$; on even $126000 < q \le 400000$, $c_v(q) = \frac{1.6(66q + 3.2\pi \cdot 10^6)}{199q + 74 \cdot 10^6}$ strictly increases (since $66 \cdot 74 - 199 \cdot 3.2\pi > 0$) to $c_v(400000) < 0.381$, costing $\le 84 \cdot 2.80 \cdot 10^5 \cdot (0.381)^{24} < 0.0021$.
+
+For critical-line zeros, put $H_1 := \min(T(q), 6.4(66 + 2\pi B)) \le 423 + 41 B$. When $H_1 < T(q)$, we have $H_1 \ge 502 > 20$ and $|I_v(\gamma)| \le 4.2(H_1/(4|\gamma|))^{24}$; convexity of $H_1\sqrt{q} \le 423\sqrt{q} + 65.6 \cdot 10^6/\sqrt{q}$ gives $H_1\sqrt{q} < 66 \cdot 10^6$, so the residual IBP tail on $(H_1, T(q)]$ costs $\le 4.2 \cdot 40 \cdot 66 \cdot 10^6 \cdot 4^{-24}/(1.210 \cdot 10^9) < 3.3 \cdot 10^{-14}$. On $|\gamma| \le H_1$, Lemma~\ref{lem:vdc} and \eqref{eq:2d} yield
+\[
+  \sum_{20 < |\gamma| \le H_1} \frac{48}{\sqrt{|\gamma|}}
+  \le 48 \cdot 1.06\sqrt{H_1}\bigl(\log(qH_1) + 5.11\bigr).
+\]
+Since $q H_1 \le 423 \cdot 400000 + 41 \cdot 1.6 \cdot 10^6 < 2.35 \cdot 10^8$, we have $\sqrt{q H_1} < 15330$ and $\log(q H_1) + 5.11 < 24.4$. Adding $|\gamma| \le 20$ ($\le 444 \cdot 633$) and dividing by $\sqrt{x} > 1.2101 \cdot 10^9 e^{20.914(z - 1)}$ yields $\le 0.0160\,e^{-20.914(z-1)}$. Finally, $|M_v|/x \le \|v''\|_1/(4\pi^2 \cdot 16^2) < 0.0048$ (for $q \le 1000, |\delta| > 16$) and $|M_v|/x \le 1/\varphi(q) \le 0.0042$ (for $q > 1000$); adding $0.0048 + 0.0021 + 4 \cdot 10^{-6} < 0.0070$ proves \eqref{eq:9}.
+
+\emph{(4)} Split the $\zeta$-zeros explicitly at the finite Platt--Trudgian height $T = 99 \cdot 10^6 < 3 \cdot 10^{12}$ (requiring no infinite-height RH assumption). Above $T$, the high-zero IBP bounds with $k = 16$ ($w, |\delta| \le 2$) and $k = 24$ ($v, \delta = 0$) use only $0 \le \Re\rho \le 1$ and cost $< 10^{-70}$. On $|\gamma| \le T$, all zeros lie on $\Re\rho = \frac12$: \eqref{eq:2c} gives $Z_\zeta(20) < 85.42 < 85.5$, and \eqref{eq:S} with $H = 20, d = 1, C_1 = 0, C_2 = 1$ gives $\sum_{20 < |\gamma| \le T}|\gamma|^{-2} \le 0.053(\log 20 + 6.11) < 0.4827 < 0.483$. For $w$ on $|\delta| \le 2$, $\|(w e(\delta\cdot))''\|_1 \le 6.52 + 8\pi(1.81) + 16\pi^2 < 210$, giving $|I_w(\gamma)| \le 595/|\gamma|^2$ and $\sum_{|\gamma| \le T}|I_w(\gamma)| \le 1.80(85.5) + 595(0.483) < 442$, whence $|P_w(\delta/x) - x\widehat w(\delta)|/x < 4 \cdot 10^{-7} < 10^{-6}$. For $v$ at $\delta = 0$, $\|v''\|_1 \le 48$ gives $|I_v(\gamma)| \le 98/|\gamma|^2$ and $\sum_{|\gamma| \le T}|I_v(\gamma)| \le 2(85.5) + 98(0.483) < 219$, whence $|P_v(0) - x|/x < 2 \cdot 10^{-7}$.
+\end{proof}
+
+\section{Arc Energy, Principal Projection, and Net Major Contribution}\label{sec:energy}
+
+By Ramar\'e \cite[p.~659, Lemma~3.5(1)]{Ramare1995} (weakening $1.4709$ to $1.48$) and Montgomery--Vaughan \cite[p.~126, Lemma~7, (4.3)]{MontgomeryVaughan1973},
+\begin{equation}\label{eq:10}
+  G(y) \le \log y + 1.48 \quad (y \ge 1),\qquad G(y) \ge \log y + 1.07 \quad (y \ge 6).
+\end{equation}
+For every integer $d \ge 1$ and real $Y \ge 1$, expanding $\frac{d}{\varphi(d)} = \sum_{k \mid d}\frac{\mu^2(k)}{\varphi(k)}$ yields $\frac{d}{\varphi(d)}G_d(Y) = \sum_{k \mid d,\, m \le Y,\, (m,d)=1}\frac{\mu^2(km)}{\varphi(km)}$. Since $(k, m) \mapsto km$ is injective on $\{k \mid d\} \times \{m \ge 1 : (m,d) = 1\}$ (recovering $k = \gcd(km, d)$), every squarefree $n \le Y$ occurs once and every product satisfies $km \le dY$; hence
+\begin{equation}\label{eq:12}
+  G(Y) \le \frac{d}{\varphi(d)}\,G_d(Y) \le G(dY).
+\end{equation}
+
+\subsection{Arc-energy inequality and residual energy}
+
+On each reduced arc $|\alpha - a/q| \le 2/x$ with $q \le 2Q = \sqrt{x/8}$, define the principal projection
+\[
+  H\!\left(\frac{a}{q} + \frac{\delta}{x}\right) := \frac{\mu(q)}{\varphi(q)}\,P_w\!\left(\frac{\delta}{x}\right) \qquad (|\delta| \le 2,\ q \le 2Q),
+\]
+and set $H(\alpha) := 0$ elsewhere; define the residual sum $Z := P_w - H$. Two distinct geometric $H$-arcs ($q, q' \le 2Q$) have radius sum $\frac{2}{x} + \frac{2}{x} = \frac{4qq'}{qq' x} \le \frac{16 Q^2}{qq' x} = \frac{1/2}{qq'} < \frac{1}{qq'}$, so they are pairwise disjoint up to endpoints. Likewise, an $H$-arc at $a/q$ ($q \le 2Q$) and a distinct $\cM(Q)$-arc at $a'/q'$ have radius sum:
+\begin{itemize}
+\item for odd $q' \le Q$ (radius $4Q/(q'x)$): $\frac{2}{x} + \frac{4Q}{q'x} = \frac{2qq' + 4Qq}{qq' x} \le \frac{12 Q^2}{qq' x} = \frac{3/8}{qq'} < \frac{1}{qq'}$;
+\item for even $q' \le 2Q$ (radius $8Q/(q'x)$): $\frac{2}{x} + \frac{8Q}{q'x} = \frac{2qq' + 8Qq}{qq' x} \le \frac{24 Q^2}{qq' x} = \frac{3/4}{qq'} < \frac{1}{qq'}$.
+\end{itemize}
+Thus $H$-arcs meet $\cM(Q)$ exclusively at shared centers. Because every supporting prime of $P_w$ exceeds $2Q$, $\sum_{(a,q)=1} P_w(a/q + \delta/x) = \mu(q) P_w(\delta/x)$, so $Z$ and $H$ are $L^2$-orthogonal on every union of complete reduced-numerator sets at fixed offset $\delta$.
+
+\begin{lemma}[Arc-energy inequality]\label{lem:arc_energy}
+Let $1 \le A \le Q_1 \le \sqrt{x}$ and $\lambda > 0$ satisfy $2\lambda Q_1^2 \le 1$, and define
+\[
+  \cA(r) := \bigcup_{q \le r}\bigcup_{(a,q)=1} \left[\frac{a}{q} - \frac{\lambda r}{q},\, \frac{a}{q} + \frac{\lambda r}{q}\right] \pmod 1 \qquad (1 \le r \le Q_1).
+\]
+Let $P$ be either $P_f$ ($f \in \{w, v\}$), or $Z = P_w - H$ under the additional requirement $Q_1 \le 2Q = \sqrt{x/8}$ and $\lambda Q_1 (2Q) + (2/x)(2Q)^2 \le 1$. Then
+\begin{equation}\label{eq:11}
+  \int_{\cA(A)} |P(\alpha)|^2\,d\alpha
+  \le \left(\sup_{\substack{1 \le d \le A \\ 1 \le s \le A/d}} \frac{G_d(A/(sd))}{G_d(Q_1/(sd))}\right)
+      \int_{\TT} |P(\alpha)|^2\,d\alpha,
+\end{equation}
+where the supremum reduces to the finite maximum
+\begin{equation}\label{eq:11a}
+  \sup_{\substack{1 \le d \le A \\ 1 \le s \le A/d}} \frac{G_d(A/(sd))}{G_d(Q_1/(sd))}
+  = \max_{\substack{d, n \in \ZZ_{\ge 1} \\ dn \le A}} \frac{G_d(n)}{G_d((Q_1/A)n)}.
+\end{equation}
+Whenever $Q_1/A \ge 6$, this maximum is bounded by
+\begin{equation}\label{eq:11b}
+  \max_{\substack{d, n \in \ZZ_{\ge 1} \\ dn \le A}} \frac{G_d(n)}{G_d((Q_1/A)n)}
+  \le \frac{G(A)}{G(Q_1/A)} \le \frac{\log A + 1.48}{\log(Q_1/A) + 1.07}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The condition $2\lambda Q_1^2 \le 1$ guarantees disjointness of the arcs of $\cA(Q_1)$ up to endpoints; for $Z$, $\lambda Q_1(2Q) + (2/x)(2Q)^2 \le 1$ guarantees that each arc $|\beta| \le \lambda Q_1/q$ meets the geometric $H$-arcs solely at its own center $a/q$ for $|\beta| \le 2/x$. Because every supporting prime exceeds $0.01 x > Q_1 \ge q$, expanding $e(ap/q)$ in Dirichlet characters gives
+\[
+  P\!\left(\frac{a}{q} + \beta\right)
+  = \frac{1}{\varphi(q)}\sum_{\chi \pmod q}\chi(a)\tau(\bar\chi)\,P^*(\chi^*, \beta),
+\]
+where for $Z$ subtracting $H$ replaces only the principal $d = 1$ term by $\one_{|\beta| > 2/x}P_w(\beta)$, independent of $m = q/d$.
+
+Summing $|P(a/q + \beta)|^2$ over $(a, q) = 1$ by character orthogonality and evaluating the induced Gauss sum $|\tau(\bar\chi)|^2 = d\mu^2(m)\one_{(m,d)=1}$ for $q = dm$ (which vanishes if $p \mid (m, d)$ by shifting $b \mapsto b + k(dm/p)$, and equals $|\mu(m)\bar\chi^*(m)\tau(\bar\chi^*)|^2 = d\mu^2(m)$ by the Chinese remainder theorem when $(m, d) = 1$) yields
+\[
+  \sum_{(a,q)=1} \left|P\!\left(\frac{a}{q} + \beta\right)\right|^2
+  = \sum_{\substack{d \mid q,\ m = q/d \\ (m,d)=1}} \frac{\mu^2(m)}{\varphi(m)}\cdot\frac{d}{\varphi(d)}
+    \sideset{}{^*}\sum_{\chi^* \pmod d} |P^*(\chi^*, \beta)|^2.
+\]
+Setting $s(\beta) := \max(1, |\beta|/\lambda) \ge 1$, the joint constraint $dm \le r$ and $|\beta| \le \lambda r/(dm)$ is equivalent to $m \le r/(s(\beta)d)$. Integrating over $\cA(A)$ and $\cA(Q_1) \subseteq \TT$ by Tonelli's theorem and comparing nonnegative integrands termwise proves \eqref{eq:11}. Putting $t = A/(sd) \in [1, A/d]$ and $n = \lfloor t \rfloor$, the numerator $G_d(t) = G_d(n)$ is constant on $[n, n+1)$ while $G_d((Q_1/A)t)$ is nondecreasing, proving \eqref{eq:11a}. When $Q_1/A \ge 6$, multiplying numerator and denominator by $d/\varphi(d)$ and applying \eqref{eq:12} and \eqref{eq:10} yields \eqref{eq:11b}.
+\end{proof}
+
+\begin{lemma}[Total $L^2$ energies and residual energy]\label{lem:total_energy}
+For every prime $N > D$,
+\begin{align}
+  \int_{\TT} |P_w(\alpha)|^2\,d\alpha &\le 1.001\,L E x, \label{eq:13} \\
+  \int_{\TT} |P_v(\alpha)|^2\,d\alpha &\le 1.001(L + 0.5)\cdot 2.8 x, \label{eq:14} \\
+  \frac{\int_{\TT} |Z(\alpha)|^2\,d\alpha}{E x} &\le 0.502 L - 0.02994. \label{eq:15}
+\end{align}
+In particular, $\int_{\TT}|Z|^2 \le 21.02 z\,E x$ for $L = 41.828 z$ and $\int_{\TT}|Z|^2 \le 27.75 z'\,E x$ for $L = 55.212 z'$.
+\end{lemma}
+
+\begin{proof}
+By Parseval and $\log(p/x) \le p/x - 1$ (since $L + u - 1 > 40.8 > 0$ on $\supp(w)$),
+\[
+  \int_{\TT} |P_w(\alpha)|^2\,d\alpha
+  = \sum_p (\log p)\bigl(L + \log(p/x)\bigr) w(p/x)^2
+  \le \sum_{n \ge 1} \Lambda(n)(L + n/x - 1) w(n/x)^2.
+\]
+Apply Lemma~\ref{lem:explicit} to $F_1(t) = h(t/x)$ with $h(u) = (L + u - 1)w(u)^2 \in C_c^{15}([0.01, 1.99])$ for $\zeta$ at Platt--Trudgian height $T = 10^8 < 3 \cdot 10^{12}$:
+\begin{itemize}
+\item \emph{Main term:} $\int_0^2 (L + u - 1)w(u)^2\,du = L E$ by symmetry $w(2 - u) = w(u)$.
+\item \emph{Low zeros ($|\gamma| \le 10^8$):} One integration by parts gives $|\mathcal{M} F_1(\rho)| \le (\sqrt{x}/|\rho|)\sqrt{2}\|h'\|_1$, where $\|h'\|_1 \le E + 2(L+1)\|w\|_\infty\|w'\|_1 < 3.4(L+1)$, so $\sqrt{2}\|h'\|_1 < 4.81(L+1)$. By \eqref{eq:2f}, $\sum_{|\gamma| \le 10^8}|\rho|^{-1} < 370$, contributing $\le 2.13 \cdot 10^{-6}\,L E x$.
+\item \emph{High zeros ($|\gamma| > 10^8$):} Four integrations by parts with $\|w^{(j)}\|_\infty \le \|w^{(j+1)}\|_1 \le 2 \cdot 114^{j+1}$ ($j \le 4$) in Leibniz's rule give $\|h^{(4)}\|_1 \le 64 \cdot 114^5(L+1) + 128 \cdot 114^4$. With $u^{\beta+3} \le 16$ and $\sum_{|\gamma| > T}|\gamma|^{-4} \le \frac83 T^{-3}(\log T + 1/3)$, high zeros cost $\le 1.43 \cdot 10^{-9}\,L E x$; trivial zeros cost $< 10^{-16}\,L E x$.
+\end{itemize}
+Summing gives \eqref{eq:13}. For \eqref{eq:14}, Parseval, $0 \le v \le 2.8$, $\log 1.6 < 0.5$, and Proposition~\ref{prop:major_errors}(4) ($P_v(0) \le 1.0004 x$) give $\int |P_v|^2 \le (L + \log 1.6) \cdot 2.8 P_v(0) \le 1.001(L + 0.5) \cdot 2.8 x$.
+
+For \eqref{eq:15}, Proposition~\ref{prop:major_errors}(4) gives $|P_w(\delta/x) - x\widehat w(\delta)| \le 0.0001 x$ on $|\delta| \le 2$. Combining \eqref{eq:7} ($\int_{-2}^2 |\widehat w|^2 \ge 0.9991 E$) with Minkowski's inequality on $[-2, 2]$ (measure $4$) and $E > 0.7080$ yields
+\begin{align*}
+  0.998\,E x
+  &< \left(\sqrt{0.9991} - \frac{0.0002}{\sqrt{0.7080}}\right)^2 E x
+   \le \int_{-2}^2 |P_w(\delta/x)|^2\,\frac{d\delta}{x} \\
+  &\le \left(1 + \frac{0.0002}{\sqrt{0.7080}}\right)^2 E x
+   < 1.00048\,E x.
+\end{align*}
+By \eqref{eq:10}, $G(2Q) \ge \log\sqrt{x/8} + 1.07 = \frac12 L + (1.07 - \frac12\log 8) > \frac12 L + 0.030$. Since $\int |Z|^2 = \int |P_w|^2 - \int |H|^2$, subtracting $0.998(\frac12 L + 0.030)E x$ from \eqref{eq:13} gives \eqref{eq:15}.
+\end{proof}
+
+\subsection{Net major contribution and restoration of \texorpdfstring{$H$ on $\fm$}{H on m}}
+
+\begin{proposition}[Net major-arc contribution]\label{prop:net_major}
+Let $\fm := (\TT) \setminus \cM(R)$, and define the piecewise group-constant envelope on $\cM_{\midarc}$ by
+\[
+  U_{\midarc}(\alpha) := \begin{cases}
+    0.0044\,x & \text{if } \alpha \in G_1 \cap \{|\delta| \le 2\},\\
+    0.0014\,x & \text{if } \alpha \in G_2 \cap \{|\delta| \le 2\},\\
+    \bigl(0.0070 + 0.0160\,e^{-20.914(z-1)}\bigr)x & \text{if } \alpha \in \cM_{\midarc} \setminus \bigl((G_1 \cup G_2) \cap \{|\delta| \le 2\}\bigr),
+  \end{cases}
+\]
+where $G_1 := \{1000 < q \le 10000,\ q \in \cM(R)\}$ and $G_2 := \{10000 < q \le 400000,\ q \in \cM(R)\}$ denote unions over complete geometric $H$-arc denominator groups (including non-squarefree $q$, where $H \equiv 0$). Then for every prime $N > D$,
+\begin{equation}\label{eq:16}
+  \Re\int_{\cM_{\main}} P_w(\alpha)^2 P_v(\alpha) e(-N\alpha)\,d\alpha > 2.119\,E x^2,
+\end{equation}
+and consequently
+\begin{equation}\label{eq:17}
+\begin{aligned}
+  \Re\int_{\TT} P_w(\alpha)^2 P_v(\alpha) e(-N\alpha)\,d\alpha
+  &> 2.101\,E x^2 - \int_{\cM_{\midarc}} U_{\midarc}(\alpha)|Z(\alpha)|^2\,d\alpha \\
+  &\quad - \left|\int_{\fm} P_w(\alpha)^2 P_v(\alpha) e(-N\alpha)\,d\alpha\right|.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+On $\cM_{\main}$, apply Lemma~\ref{lem:arc_energy} (\eqref{eq:11b}) and \eqref{eq:13} with $A = 1000$, $\lambda = 16/x$, and $Q_{\aux} = \sqrt{x/32}$ ($2\lambda Q_{\aux}^2 = 1$, $\cM_{\main} \subseteq \cA(1000)$): since $\log 1000 + 1.48 < 8.39$ and $\log(Q_{\aux}/1000) + 1.07 > L/2 - 7.58$, $\int_{\cM_{\main}}|P_w|^2/(E x) \le \frac{8.39(1.001 L)}{L/2 - 7.58} \le 26.35 < 26.5$ (decreasing in $L \ge 41.828$). Also $G(1000) < 8.39 < 8.4$, giving $\int_{\cM_{\main}}|M_w|^2 < 8.4 E x$ and $\int_{\cM_{\main}}|M_v|^2 < \frac{8.4 \cdot 2.8}{0.7080} E x < 33.3 E x$. Writing $P_w^2 P_v - M_w^2 M_v = P_w^2(P_v - M_v) + (P_w - M_w)(P_w + M_w)M_v$, Cauchy--Schwarz and Proposition~\ref{prop:major_errors}(1) bound the replacement error by
+\[
+  \Bigl(0.00042 \cdot 26.5 + 0.00033\bigl(\sqrt{26.5} + \sqrt{8.4}\bigr)\sqrt{33.3}\Bigr) E x^2
+  < 0.02646\,E x^2 < 0.027\,E x^2.
+\]
+Next consider the main integral $\int_{\cM_{\main}} M_w^2 M_v e(-N\alpha)\,d\alpha$. Since $N > 4 \cdot 10^{18} > 1000$ is prime, we have $\gcd(N, q) = 1$ for every $q \le 1000$, so the Ramanujan sum equals $c_q(-N) = \sum_{(a,q)=1}e(-Na/q) = \mu(q)$, giving nonnegative denominator coefficients $\mu(q)^3 c_q(-N)/\varphi(q)^3 = \mu^2(q)/\varphi(q)^3$. Direct summation over $q \le 1000$ gives $2.3005 < \sum_{q \le 1000}\frac{\mu^2(q)}{\varphi(q)^3} < 2.301$. After changing variables $\alpha = a/q + \delta/x$ ($d\alpha = d\delta/x$, producing the factor $x^2$), extending the inner integral $\int_{-16}^{16} \widehat w(\delta)^2 \widehat v(\delta) e(-N\delta/x)\,d\delta$ to $\RR$ yields $(w * w * v)(437/160)$ with tail error at most
+\[
+  2.301 \cdot (1.2 \cdot 10^{-6})\,x^2
+  \le \frac{2.301 \cdot 1.2 \cdot 10^{-6}}{0.7080}\,E x^2
+  < 4 \cdot 10^{-6}\,E x^2 < 0.00001\,E x^2.
+\]
+Combining with \eqref{eq:6} gives $(2.3005 \cdot 0.9331 - 0.00001 - 0.027)E x^2 > 2.119\,E x^2$, proving \eqref{eq:16}.
+
+On $\cM_{\midarc}$, every $q$ has arc half-width $\ge 4/x > 2/x$, so the geometric $H$-arcs inside $\cM_{\midarc}$ are precisely the complete reduced-numerator groups $G_1$ and $G_2$ on $|\delta| \le 2$. By Proposition~\ref{prop:major_errors}(2)--(3), $|P_v(\alpha)| \le U_{\midarc}(\alpha)$ everywhere on $\cM_{\midarc}$. Replacing $|P_v|$ by the group-constant cap $U_{\midarc}$ \emph{before} invoking orthogonality $H \perp Z$ on $G_1$ and $G_2$ yields
+\[
+  \int_{\cM_{\midarc}} |P_w|^2 |P_v|\,d\alpha
+  \le \int_{\cM_{\midarc}} U_{\midarc}|Z|^2\,d\alpha
+    + 0.0044\,x\int_{G_1}|H|^2\,d\alpha
+    + 0.0014\,x\int_{G_2}|H|^2\,d\alpha.
+\]
+Using $\int_{-2}^2 |P_w(\delta/x)|^2\,d\delta/x \le 1.00048 E x$ and \eqref{eq:10}:
+\begin{itemize}
+\item $\int_{G_1}|H|^2 \le 1.00048(G(10000) - G(1000))E x \le 1.00048(\log 10 + 0.41)E x < 2.714 E x$, times $0.0044$ gives $< 0.01195 E x^2$;
+\item $\int_{G_2}|H|^2 \le 1.00048(G(400000) - G(10000))E x \le 1.00048(\log 40 + 0.41)E x < 4.101 E x$, times $0.0014$ gives $< 0.00575 E x^2$.
+\end{itemize}
+Subtracting the total $H$-energy cost $< 0.01770 E x^2 < 0.018 E x^2$ from \eqref{eq:16} leaves $2.119 - 0.018 = 2.101$ in units of $E x^2$, proving \eqref{eq:17}.
+\end{proof}
+
+\begin{proposition}[Restoration of $H$ on $\fm$]\label{prop:restoration}
+For every prime $N > D$,
+\begin{equation}\label{eq:18}
+  \left|\int_{\fm} \bigl(P_w(\alpha)^2 - Z(\alpha)^2\bigr) P_v(\alpha) e(-N\alpha)\,d\alpha\right| < 0.015\,E x^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+On $\fm \cap \supp(H)$, we have $|\delta| \le 2$, $q \le 2Q$, and $q' := q/\gcd(2, q) > R = 200000$. Partition into complete dyadic denominator groups $\cG_j := \{r < q' \le 2r,\ q \le 2Q,\ |\delta| \le 2\}$ with $r = 2^j R$ ($j \ge 0$), so $r < q \le 4r = 2^{j+2}R$. By the elementary primorial totient bound $q/\varphi(q) \le 5.6 + 0.15\log(4r/R)$ (proved in Lemma~\ref{lem:gain} below), $q/\varphi(q) < 5.808 + 0.104 j$, and $|P_w(\delta/x)| < 1.01 x$ on $|\delta| \le 2$ (Proposition~\ref{prop:major_errors}(4)), so $|H(\alpha)| \le 1.01(5.808 + 0.104 j)x/r$ on $\cG_j$.
+
+Put $A = 4r$, $u = \log A = \log(800000) + j\log 2 < 13.6 + 0.70 j$, $Q_{\aux} = \sqrt{x/8}$, and $\lambda = 2/x$ ($2\lambda Q_{\aux}^2 = \frac12 \le 1$, $\cG_j \subseteq \cA(A)$). Normalize the $L^2$ energies of $P_w$ and $P_v$ by $E x$ and $2.8 x$ respectively:
+\begin{itemize}
+\item if $L \le 4u + 2.9$, the full circle \eqref{eq:13}--\eqref{eq:14} gives normalized $L^2$ energy $\le 1.001(4u + 3.4)$;
+\item if $L > 4u + 2.9$, then $\log(Q_{\aux}/A) > u + 1.45 - \frac12\log 8 > \log 6$, and \eqref{eq:11b} gives normalized $L^2$ energy $\le 1.001(L + 0.5)\frac{u + 1.48}{L/2 - u + 0.03}$, which decreases in $L$ and equals $1.001(4u + 3.4)$ at $L = 4u + 2.9$.
+\end{itemize}
+Hence in both cases each normalized $L^2$ energy on $\cG_j$ is at most $1.001(57.8 + 2.8j) < 58 + 3j$. On $\cG_j$, $P_w^2 - Z^2 = H(2Z + H)$, and orthogonality $H \perp Z$ gives $\|2Z + H\|_{L^2(\cG_j)}^2 = 4\|Z\|^2 + \|H\|^2 \le 4\|P_w\|_{L^2(\cG_j)}^2$. By Cauchy--Schwarz with $P_v$ and $\sqrt{2.8/E} < 2.00$,
+\[
+  \frac{1}{E x^2}\left|\int_{\fm} (P_w^2 - Z^2) P_v e(-N\alpha)\,d\alpha\right|
+  \le \frac{2 \cdot 1.01 \cdot 2.00}{200000}\sum_{j \ge 0} 2^{-j}(5.808 + 0.104 j)(58 + 3j).
+\]
+Using $\sum_{j \ge 0} 2^{-j} = 2$, $\sum_{j \ge 0} j 2^{-j} = 2$, and $\sum_{j \ge 0} j^2 2^{-j} = 6$, the series equals exactly $673.728 + 46.912 + 1.872 = 722.512$, and $\frac{4.04}{200000} \cdot 722.512 = 0.0145947424 < 0.015$.
+\end{proof}
+
+\section{Minor-Arc Analysis across Regimes~I and~II}\label{sec:minor}
+
+\subsection{Elementary bounds, parameter regimes, and divisor mean square}\label{sec:minor_elem}
+
+We begin with elementary Chebyshev, factorial, and harmonic estimates.
+
+\begin{lemma}[Elementary prime and harmonic bounds]\label{lem:elem}
+\mbox{}
+\begin{enumerate}
+\item[(i)] $\psi_0(t) \le 1.5 t$ for all $t \ge 0$; $\psi_0(t) \le 1.442 t$ for all $t \ge 100$; $\psi_0(t) - \psi_0(t/2) \le t\log 2 + \log t$ for all $t \ge 1$ (so $\le 0.70 t$ for $t \ge 10^6$ and $\le 0.71 t$ for $t \ge 4 \cdot 10^5$); and $\psi_0(t) \ge 0.69 t$ for all $t \ge 10^6$.
+\item[(ii)] For all $t \ge 1$, $\log t - 1 \le \sum_{n \le t} \Lambda(n)/n \le \log t + 1$; for all $t \ge 100$, $\sum_{n \le t} \Lambda(n)/n \le \log t + 0.5$.
+\item[(iii)] Let $H_m := \sum_{k=1}^m 1/k$ ($H_0 = 0$) and $H_{\odd}(X) := \sum_{k \le X,\, k\,\odd} 1/k$. Then $|H_{\lfloor t \rfloor} - \log t - \gamma| \le 0.60/t$ for all $t \ge 1$, $\le 0.51/t$ for all $t \ge 36$, and $\le 0.5001/t$ for all $t \ge 888$; writing $c_{\odd} := \frac12(\gamma + \log 2) \in (0.63518, 0.63519)$,
+\[
+  \bigl|H_{\odd}(X) - \tfrac12\log X - c_{\odd}\bigr| \le \frac{1.20}{X} \qquad \text{for every } X > 0.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} By Legendre's formula, for any integer $m \ge 1$ the $p$-adic valuation of $\binom{2m}{m}$ is $v_p\bigl(\binom{2m}{m}\bigr) = \sum_{k \ge 1}\bigl(\lfloor 2m/p^k \rfloor - 2\lfloor m/p^k \rfloor\bigr)$. Every summand lies in $\{0, 1\}$, and equals $1$ whenever $m < p^k \le 2m$. Therefore
+\[
+  \psi_0(2m) - \psi_0(m) \le \log\binom{2m}{m} \le \min\bigl(2m\log 2,\, \psi_0(2m)\bigr).
+\]
+Likewise, for odd $n = 2m + 1$, the valuation differences $\lfloor (2m+1)/p^k \rfloor - \lfloor m/p^k \rfloor - \lfloor (m+1)/p^k \rfloor \in \{0, 1\}$ equal $1$ whenever $m + 1 < p^k \le 2m + 1$, while $\binom{2m+1}{m} \le 2^{2m} < 2^n$; hence $\psi_0(n) - \psi_0(\lceil n/2 \rceil) \le n\log 2$ for every integer $n \ge 1$. Iterating $n \mapsto \lceil n/2 \rceil \le (n + 1)/2$ gives $\psi_0(n) \le (2n + \lceil \log_2 n \rceil - 1)\log 2$, which is $< 1.442 n$ for $n \ge 100$ (at $n = 100$, $206(\log 2)/100 < 1.428$) and $< 1.5 n$ for $n \ge 32$; direct checking on $1 \le n \le 100$ (verified in \texttt{verify\_471.py}) gives $\psi_0(n) < 1.05 n < 1.5 n$. For real $t \ge 1$, setting $n = \lfloor t \rfloor$, at most one integer lies in $(t/2, \lceil n/2 \rceil]$, so $\psi_0(t) - \psi_0(t/2) \le n\log 2 + \log t \le t\log 2 + \log t$. Finally, $\frac{4^m}{2m+1} \le \binom{2m}{m} \le e^{\psi_0(2m)}$ at $m = \lfloor t/2 \rfloor$ yields $\psi_0(t) \ge (t - 2)\log 2 - \log(t + 1) \ge 0.69 t$ for $t \ge 10^6$.
+
+\emph{(ii)} Put $m := \lfloor t \rfloor \ge 1$ first. Comparing $\log(m!) = \sum_{k=1}^m \log k$ with $\int_1^m \log u\,du$ via monotonicity and the trapezoid rule for concave $\log$ yields
+\[
+  m\log m - m + 1 \le \log(m!) \le m\log m - m + \tfrac12\log m + 1.
+\]
+By Legendre's identity $\log(m!) = \sum_{n \le m}\Lambda(n)\lfloor m/n \rfloor$ and $m/n - 1 < \lfloor m/n \rfloor \le m/n$:
+\[
+  \sum_{n \le t} \frac{\Lambda(n)}{n}
+  = \sum_{n \le m} \frac{\Lambda(n)}{n}
+  \ge \frac{\log(m!)}{m} \ge \log m - 1 + \frac{1}{m} > \log(m + 1) - 1 > \log t - 1,
+\]
+and $\sum_{n \le m}\frac{\Lambda(n)}{n} \le \frac{\log(m!) + \psi_0(m)}{m} \le \log m - 1 + \frac{1 + \frac12\log m + \psi_0(m)}{m}$. By~(i), this is $\le \log m + 0.476 < \log t + 0.5$ for $m \ge 100$ and $\le \log m + 0.93 < \log t + 1$ for $4 \le m \le 99$; direct evaluation verifies $m \in \{1, 2, 3\}$.
+
+\emph{(iii)} By Euler--Maclaurin, $\frac{1}{2m} - \frac{1}{12m^2} < H_m - \log m - \gamma < \frac{1}{2m}$ for all $m \ge 1$. For $t = m + \theta$ ($m = \lfloor t \rfloor \ge 1, \theta \in [0, 1)$), monotonicity in $\theta$ reduces $|t(H_m - \log t - \gamma)|$ to its endpoints $m$ and $m + 1$. At $m = 1$, $2(\log 2 + \gamma - 1) < 0.541 < 0.60$; for $m \ge 2$, $\log(1 + 1/m) < \frac{1}{m} - \frac{1}{2m^2} + \frac{1}{3m^3}$ gives $(m+1)(\log(m+1) + \gamma - H_m) < \frac12 + \frac{1}{12m} + \frac{1}{3m^3}$, which is $< 0.60$ for $m \ge 2$, $< 0.51$ for $m \ge 36$, and $< 0.5001$ for $m \ge 888$. For $H_{\odd}(X)$: when $X \ge 2$, $H_{\odd}(X) = H_{\lfloor X \rfloor} - \frac12 H_{\lfloor X/2 \rfloor}$ gives error $\le \frac{0.60}{X} + \frac12\frac{0.60}{X/2} = \frac{1.20}{X}$; when $1 \le X < 2$, $|1 - \frac12\log X - c_{\odd}| < 0.37 < \frac{1.20}{X}$; and when $0 < X < 1$, $\sup_{0 < X < 1} X|\frac12\log(1/X) - c_{\odd}| = \max(c_{\odd}, \frac12 e^{-2c_{\odd}-1}) = c_{\odd} < 0.64 < 1.20$.
+\end{proof}
+
+We partition the entire range $L > L_0 = 41.828$ into two \emph{strictly overlapping} regimes:
+\begin{itemize}
+\item \textbf{Regime~I ($1 \le z \le 1.32$, i.e., $41.828 \le L \le 55.21296$):} Fix $B_1 := e^{16} \approx 8.8861 \cdot 10^6$ and set
+\[
+  \log T = 29.00\,z,\qquad \log W = 14.50\,z + 1.10,\qquad \log U = 12.80\,z,
+\]
+so $D_1 := \log(W/U) = 1.70\,z + 1.10 \ge 2.80$, $W^2/T = e^{2.20} < 9.03$, and $\log V := \log(1.6 x/T) = 12.828\,z + \log 1.6$.
+\item \textbf{Regime~II ($L \ge 55.212$, i.e., $z' := L/55.212 \in [1, \infty)$):} Since $55.21296 > 55.212$, Regimes~I and~II cover every prime $N > D$. Put $B_0(z') := e^{17.0 z'} < Q$ (as $\log Q = 27.606 z' - \frac12\log 32 > 17.0 z'$). On the near region $\cM(B_0(z')) \setminus \cM(R)$ (where $2\alpha = a/q + \Delta/x$, $\gcd(a, q) = 1$, $\rho := q\max(1, |\Delta|/8) \in (R, B_0(z')]$), set $h := \max(1, (\log\rho)/17.0) \in [1, z']$; on the far region $\alpha \notin \cM(B_0(z'))$, set $h := z' \ge 1$. Choose
+\[
+  (\log T,\, \log U,\, \log W) := \begin{cases}
+    (40.0\,h,\ 16.0\,h,\ 20.0\,h + 0.8) & \text{(near)},\\
+    (39.5\,h,\ 16.5\,h,\ 19.75\,h + 0.8) & \text{(far)},
+  \end{cases}
+\]
+so $W^2/T = e^{1.60} < 4.96$, $D_1 = 4.0\,h + 0.8 \ge 4.80$ (near) and $D_1 = 3.25\,h + 0.8 \ge 4.05$ (far), while $V := 1.6 x/T$ obeys $\log V = 55.212 z' - 40.0 h + \log 1.6 \ge 15.212 h + \log 1.6$ (near) and $\log V = 15.712 z' + \log 1.6$ (far).
+\end{itemize}
+
+On odd integers $d, m \ge 1$, define the smoothed divisor weights
+\[
+  A(d) := \frac{1}{D_1}\sum_{\substack{j \ge 1 \\ U < dj \le W}} \frac{1}{j}
+        = \frac{H_{\lfloor W/d \rfloor} - H_{\lfloor U/d \rfloor}}{D_1},\qquad
+  \lambda_d := \mu(d) A(d),\qquad
+  \beta_m := \sum_{d \mid m} \lambda_d.
+\]
+For every $d \ge 1$ and $D_1 \ge 2.80$: if $U/d < 1$, then $H_{\lfloor U/d \rfloor} = 0$ and $W/d < e^{D_1}$, so $H_{\lfloor W/d \rfloor} \le H_{15} < 3.32 < D_1 + 0.61$ when $W/d < 16$ and $H_{\lfloor W/d \rfloor} \le D_1 + \gamma + \frac{1}{32} < D_1 + 0.61$ when $W/d \ge 16$; if $U/d \ge 1$ with $k = \lfloor U/d \rfloor \ge 1$, then $W/d \ge e^{2.80} > 16$ gives $H_{\lfloor W/d \rfloor} - H_k \le D_1 + (\log(k+1) + \gamma - H_k) + \frac{1}{32} < D_1 + 0.44 < D_1 + 0.61$. Hence $0 \le A(d) \le 1 + \frac{0.61}{D_1}$, giving $|\lambda_d| < 1.22$ in all regimes (and $< 1.16$ in Regime~II far where $D_1 \ge 4.05$). At $d = 1$, $U \ge e^{12.80} > 3.62 \cdot 10^5 > 36$ and Lemma~\ref{lem:elem}(iii) give $|\lambda_1 - 1| \le \frac{0.51(1 + e^{-2.80})}{U D_1} < \frac{0.55}{U D_1} < 10^{-6}$ (and $< 10^{-7}$ in Regime~II where $U \ge e^{16}$). Counting odd $d \le W/j$ by $\le \frac{W}{2j} + \frac12$ gives $\sum_{d \le W,\, d\,\odd}|\lambda_d| \le \frac{1}{D_1}(\frac{\pi^2}{12}W + \frac{1 + \log W}{2}) < 0.85\,W/D_1$.
+
+\begin{lemma}[Divisor mean-square and small-$M$ bounds]\label{lem:divisor_ms}
+Uniformly across Regime~I and Regime~II (both near and far),
+\begin{equation}\label{eq:19}
+  \sum_{\substack{1 < m \le T \\ m\,\odd}} \frac{\beta_m^2}{m}
+  \le \frac{\log(T/W) + 1.5\,D_1 + 7.4}{D_1} + \frac{1.20 \cdot (0.85)^2\,W^2/T}{D_1^2} - 0.999,
+\end{equation}
+and consequently for all $z \ge 1$ and $h \ge 1$,
+\begin{equation}\label{eq:20}
+  \sum_{\substack{1 < m \le T \\ m\,\odd}} \frac{\beta_m^2}{m}
+  \le \begin{cases}
+    9.031 < 9.50 & \text{(Regime~I)},\\
+    6.230 < 6.32 & \text{(Regime~II near)},\\
+    7.270 < 7.50 & \text{(Regime~II far)}.
+  \end{cases}
+\end{equation}
+Moreover, setting $B(M) := \sum_{M/2 < m \le M,\, m > 1,\, m\,\odd}\beta_m^2$, for all $3 \le M < U$:
+\[
+  \sqrt{\frac{B(M)}{M}} \le \frac{M}{U D_1}\cdot\begin{cases}
+    0.34 < 0.36 & (10^4 \le M < U,\ \text{Regime~I}),\\
+    0.69 < 0.80 & (3 \le M < 10^4,\ \text{Regime~I}),\\
+    0.32 & (10^4 \le M < U,\ \text{Regime~II}),\\
+    0.65 & (3 \le M < 10^4,\ \text{Regime~II}).
+  \end{cases}
+\]
+\end{lemma}
+
+\begin{proof}
+Include $m = 1$ (subtracting $\lambda_1^2 > (1 - 10^{-6})^2 > 0.999$ at the end), expand $\beta_m = \sum_{d \mid m}\lambda_d$, and apply Lemma~\ref{lem:elem}(iii) ($H_{\odd}(X) = \frac12\log X + c_{\odd} + E_{\odd}(X)$, $|E_{\odd}(X)| \le 1.20/X$):
+\[
+  \sum_{\substack{1 \le m \le T \\ m\,\odd}} \frac{\beta_m^2}{m}
+  = \sum_{\substack{d_1, d_2 \le W \\ d_1, d_2\,\odd}} \frac{\lambda_{d_1}\lambda_{d_2}}{[d_1, d_2]}
+    H_{\odd}\!\left(\frac{T}{[d_1, d_2]}\right)
+  = Q_{\main} + E_Q,
+\]
+where $|E_Q| \le \frac{1.20}{T}(\sum_{d \le W,\, d\,\odd}|\lambda_d|)^2 \le \frac{1.20(0.85)^2 W^2/T}{D_1^2}$. For squarefree $g = \gcd(d_1, d_2)$, differentiating $\sum_{l \mid g}\prod_{p \mid l}(p^s - 1) = g^s$ at $s = 1$ gives $g = \sum_{l \mid g}\varphi(l)$ and $g\log g = \sum_{l \mid g}\varphi(l)(\log l + c_l)$ with $c_l := \sum_{p \mid l}\frac{\log p}{p - 1}$. Putting $y_l := \sum_{d \le W,\, l \mid d}\frac{\lambda_d}{d}$ and $z_l := \sum_{d \le W,\, l \mid d}\frac{\lambda_d\log d}{d}$,
+\[
+  Q_{\main} = \sum_{\substack{l \le W \\ l\,\odd}} \mu^2(l)\varphi(l)
+  \left[\left(\tfrac12\log T + c_{\odd} + \tfrac12\log l + \tfrac12 c_l\right)y_l^2 - y_l z_l\right].
+\]
+Writing $d = lk$ ($(k, 2l) = 1$) and $n = kj$, $\sum_{k \mid n,\, (k,2l)=1}\mu(k) = \one_{n \mid (2l)^\infty}$ and $\sum_{k \mid n_2}\mu(k)\log k = -\Lambda(n_2)$ give $y_l = \frac{\mu(l)}{l D_1}S_1(l)$ and $z_l = (\log l)y_l - \frac{\mu(l)}{l D_1}S_2(l)$, where
+\[
+  S_1(l) := \sum_{\substack{U/l < n \le W/l \\ n \mid (2l)^\infty}} \frac{1}{n} \ge 0,\qquad
+  S_2(l) := \sum_{\substack{U/l < n_1 n_2 \le W/l \\ n_1 \mid (2l)^\infty,\ (n_2, 2l) = 1}} \frac{\Lambda(n_2)}{n_1 n_2} \ge 0.
+\]
+Substituting cancels $(\log l)y_l^2$ identically:
+\[
+  Q_{\main} = \frac{1}{D_1^2}\sum_{\substack{l \le W \\ l\,\odd}} \frac{\mu^2(l)\varphi(l)}{l^2}
+  \left[\left(\tfrac12\log(T/l) + c_{\odd} + \tfrac12 c_l\right)S_1(l)^2 + S_1(l)S_2(l)\right].
+\]
+For odd $l$, $\sum_{n \mid (2l)^\infty} 1/n = \frac{2l}{\varphi(l)}$; combined with Lemma~\ref{lem:elem}(ii), this gives $S_1(l) \le \frac{2l}{\varphi(l)}$ and $S_2(l) \le \frac{2l}{\varphi(l)}(\log(W/l) + 1)$, cancelling $\varphi(l)$ completely. Every integer $m \in (U, W]$ factors uniquely as $m = ln$ with odd squarefree $l = l(m) := \prod_{p \mid m,\, p\,\odd} p$ and $n \mid (2l)^\infty$. Setting $\langle f \rangle := \frac{1}{D_1}\sum_{U < m \le W}\frac{f(m)}{m}$ and using $\log(T/l) + 2\log(W/l) = \log(T/W) + 3\log(W/m) + 3\log(m/l)$ gives
+\[
+  Q_{\main} \le \frac{1}{D_1}\Bigl[\bigl(\log(T/W) + \gamma + \log 2 + 2\bigr)\langle 1 \rangle
+    + 3\langle\log(W/m)\rangle + 3\langle\log(m/l)\rangle + \langle c_l \rangle\Bigr].
+\]
+Here $\langle 1 \rangle \le 1 + \frac{0.64}{U D_1}$ (total error $< 0.001$), Abel summation gives $3\langle\log(W/m)\rangle \le 1.5 D_1 + 0.001$, and for every $a \ge 1$, $\langle\one_{a \mid m}\rangle \le (\frac{1}{a} + \frac{0.64}{U D_1})\one_{a \le W}$. Summing $\frac{\log p}{p(p-1)}$ over odd primes $p \le 97$ ($< 0.3989$) plus tail $\le \frac{100}{99}\int_{100}^\infty \frac{\log t}{t^2}\,dt < 0.0567$ gives $\sum_{p \ge 3}\frac{\log p}{p(p-1)} < 0.456$, whence $\langle c_l \rangle < 0.457$ and
+\[
+  \langle\log(m/l)\rangle
+  \le \log 2 + 0.456 + \frac{0.64}{U D_1}\bigl(\log W + 1.5\sqrt{W} + 1.5(\log_2 W)W^{1/3}\bigr)
+  < \log 2 + 0.463.
+\]
+Combining $\gamma + 4\log 2 + 3.848 < 7.20 < 7.40$ and subtracting $\lambda_1^2 > 0.999$ proves \eqref{eq:19}. Writing $u = 1/D_1$, the right-hand side of \eqref{eq:19} is a convex quadratic $c_0 + c_1 u + c_2 u^2$ ($c_2 > 0$), maximized on $[0, 1/D_{1,\min}]$ at an endpoint: $(9.0305, 8.9282)$ in Regime~I, $(5.501, 6.2294)$ in Regime~II near, and $(6.578, 7.2694)$ in Regime~II far, establishing \eqref{eq:20}.
+
+For $3 \le M < U$ and odd $1 < m \le M$, $\sum_{d \mid m}\mu(d) = 0$ yields
+\[
+  \beta_m = \frac{1}{D_1}\sum_{d \mid m}\mu(d)\Bigl[\bigl(H_{\lfloor W/d \rfloor} - \log(W/d) - \gamma\bigr)
+    - \bigl(H_{\lfloor U/d \rfloor} - \log(U/d) - \gamma\bigr)\Bigr].
+\]
+Retaining the factor $(1 + e^{-D_1})$ explicitly: in Regime~I ($D_1 \ge 2.80$), Lemma~\ref{lem:elem}(iii) gives $|\beta_m| \le \frac{\kappa_1 m}{U D_1}\sum_{a \mid m}1/a$ with $\kappa_1 = 0.60(1 + e^{-2.80}) < 0.637$ for $M \ge 10^4$, and $U/d > 36$ gives $\kappa_2 = 0.51(1 + e^{-2.80}) < 0.542$ for $3 \le M < 10^4$. Squaring and summing over odd $m = [a, b]k \in (M/2, M]$ using $\sum_{a, b\,\odd}(ab[a,b])^{-1} \le (\pi^2/8)^2\sum_{k \ge 0}(2k+1)^{-3} < 1.62$ and $\sum_{k \le t,\, k\,\odd}k^2 \le \min(t^3/6 + t^2, t^3)$ yields $\sqrt{B(M)/M} \le \frac{0.637 M}{U D_1}\sqrt{\frac{1.62}{6} + \frac{(1 + \frac12\log M)^2}{M}} < 0.333\frac{M}{U D_1} < 0.34\frac{M}{U D_1}$ for $M \ge 10^4$, and $\le \frac{0.542\sqrt{1.62}\,M}{U D_1} < 0.690\frac{M}{U D_1}$ for $3 \le M < 10^4$. In Regime~II ($D_1 \ge 4.05$, $U \ge e^{16}$), $W/d > e^{4.05} > 36$ gives $\kappa_1 = 0.60 + 0.51 e^{-4.05} < 0.61$ on $M \ge 10^4$ (coefficient $< 0.32$), and for $3 \le M < 10^4$, $U/d > e^{16}/10^4 > 888$ gives $\kappa_2 = 0.5001(1 + e^{-4.05}) < 0.51$ (coefficient $< 0.65$), yielding effective small-$M$ coefficient $0.32 + 0.33\sqrt{10^4/e^{16}} < 0.34$.
+\end{proof}
+
+\subsection{Type~I bounds: odd-\texorpdfstring{$l$}{l} Poisson summation and Regime~II signed cancellation}
+
+On $\supp(v(\cdot/x)) \subset [0.25 x, 1.60 x]$, every odd integer satisfies $n > V = 1.6 x/T$. Expanding $\log(n/d) = \sum_{k \mid n/d}\Lambda(k)$ and splitting at $k \le V$ versus $k > V$ gives
+\[
+  \lambda_1 \Lambda(n)
+  = \sum_{d \mid n} \lambda_d\left(\log(n/d) - \sum_{\substack{k \mid n/d \\ k \le V}} \Lambda(k)\right)
+    - \sum_{\substack{m \mid n,\ m > 1 \\ n/m > V}} \beta_m \Lambda(n/m),
+\]
+where $n/m > V$ forces $m < T$ and oddness of $n$ forces $d, k, m$ all odd. Multiplying by $v(n/x)e(\alpha n)/x$ and summing over odd $n \ge 1$ gives $\frac{\lambda_1}{x}\sum_{n\,\odd}\Lambda(n)v(n/x)e(\alpha n) = I - II$, where $I = I_a + I_b + I_c$ is
+\begin{align*}
+  I &= \sum_{\substack{1 \le d \le W \\ d\,\odd}} \lambda_d\left[
+    \log(x/d)\,\Phi_v(d) + \Phi_{v_1}(d) - \sum_{\substack{1 \le k \le V \\ k\,\odd}} \Lambda(k)\,\Phi_v(dk)
+  \right], \\
+  \Phi_f(l) &:= \frac{1}{x}\sum_{\substack{r \ge 1 \\ r\,\odd}} f\!\left(\frac{lr}{x}\right)e(\alpha lr).
+\end{align*}
+Writing $r = 2u + 1$ ($u \in \ZZ$) and applying Poisson summation to $h(u) = f(\frac{2l}{x}(u + \frac12))e(2\alpha l(u + \frac12)) \in C_c^{23}(\RR)$ under $\widehat f(\xi) = \int f(t)e(\xi t)\,dt$ yields the odd-integer Poisson formula
+\begin{equation}\label{eq:P}
+  \Phi_f(l) = \frac{1}{2l}\sum_{m \in \ZZ} (-1)^m\,\widehat f\!\left(\frac{x}{2l}(2\alpha l - m)\right)
+  \qquad (l \ge 1\text{ odd},\ f \in \{v, v_1\}).
+\end{equation}
+Two integrations by parts yield $|\widehat f(\xi)| \le \min(M_f, C_f/\xi^2)$, with constants $(M_v, C_v) = (1, 1.22)$ and $(M_{v_1}, C_{v_1}) = (1.4, 3.30)$. Fixing a nearest integer $m_0(l)$ to $2\alpha l$ (so $|2\alpha l - m_0(l)| \le 1/2$) and using the bound $\max_{|\theta| \le 1/2}\sum_{n \ge 1}\bigl((n - \theta)^{-2} + (n + \theta)^{-2}\bigr) = \pi^2 - 4 < 6$, every non-nearest sum obeys
+\[
+  \frac{1}{2l}\sum_{m \ne m_0(l)}\left|\widehat f\!\left(\frac{x}{2l}(2\alpha l - m)\right)\right| \le \frac{12 C_f l}{x^2}.
+\]
+
+\begin{proposition}[Regime~I Type~I bound]\label{prop:type1_r1}
+For every $z \in [1, 1.32]$ and every $\alpha \notin \cM(R)$, writing $\rho(\alpha) = q\max(1, |\Delta|/8)$ on $\cM(B_1) \setminus \cM(R)$,
+\begin{equation}\label{eq:21a}
+\begin{aligned}
+  |I_{\far}| &\le 0.00054 + \frac{0.00395}{B_1/R} < 0.00063 < 0.0015 \qquad (\alpha \notin \cM(B_1)), \\
+  |I_{\near}| &\le 0.00054 + 0.00395\,\frac{R}{\rho} < 0.0010 + 0.0045\,\frac{R}{\rho} \qquad (\alpha \in \cM(B_1) \setminus \cM(R)).
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Put $Y_1 := VW$, so $Y_1/x = 1.6 e^{1.10 - 14.50 z} \le 1.6 e^{-13.40} < 2.425 \cdot 10^{-6}$, and write $I_c = -\sum_{l \le Y_1,\, l\,\odd} c_l \Phi_v(l)$ with $|c_l| \le 1.22\log l$. For $\alpha \notin \cM(r^-)$ with $r \in [R, B_1]$ (where $\cM(r^-) := \bigcup_{r' < r}\cM(r')$), set $Q_1 := x/(7.9 r)$ and choose by Dirichlet's theorem reduced $a'/q'$ with $1 \le q' \le \lfloor Q_1 \rfloor$ and $|2\alpha - a'/q'| = |\eps| < 1/(q' Q_1) = 7.9 r/(q' x)$. Necessarily $q' > q_{\min} := 0.9875 r$. Set $g_{M_0, C}(l) := \frac{1}{2l}\min(M_0, \frac{4 C l^2}{x^2\|2\alpha l\|^2})$. The three terms $I_a, I_b, I_c$ correspond to $(Y, M_0, C, F) = (W, 1, 1.22, 1.22 L)$, $(W, 1.4, 3.30, 1.22)$, and $(Y_1, 1, 1.22, 1.22\log Y_1)$.
+
+\emph{First block ($1 \le l \le L_1 \le \min(q' - 1, \lfloor Q_1/2 \rfloor, Y)$, $l$ odd; and identically on $(q', \min(2q'-1, \lfloor Q_1/2 \rfloor, Y)]$ when $q'$ is odd):} Here $|\eps l| \le 1/(2q')$, so $\|2\alpha l\| \ge \frac12\|a'l/q'\| = \frac{k}{2q'}$ ($1 \le k \le \lfloor q'/2 \rfloor$), with at most $1$ odd $l$ per $k$ (odd $q'$) or at most $2$ per odd $k$ (even $q'$). Summing $\min(\frac{2\sqrt{M_0 C}\,q'}{xk}, \frac{8 C Y(q')^2}{x^2 k^2})$ across $k \le k_0 := \frac{4\sqrt{C/M_0}\,Y q'}{x}$ and $k > k_0$ gives
+\[
+  \sum_{\substack{1 \le l \le L_1 \\ l\,\odd}} g_{M_0, C}(l)
+  \le \FB(Y, q', M_0, C)
+  := \begin{cases}
+    \frac{2\pi^2 C Y(q')^2}{x^2} & (k_0 < 1),\\
+    \frac{2\sqrt{M_0 C}\,q'}{x}\bigl(\frac{11}{3} + \log k_0\bigr) & (k_0 \ge 1),
+  \end{cases}
+\]
+which strictly increases in $q'$ and $k_0$.
+
+\emph{Later blocks $B = (L_0, L_0 + L_B] \cap \ZZ_{\odd}$ ($L_0 < l \le 2L_0$) on the shifted grid $\theta_l = 2\alpha L_0 + \frac{a'(l - L_0)}{q'} \bmod 1 \in [-1/2, 1/2)$:}
+\begin{enumerate}
+\item Even $q' \le Q_1/8$, $L_0 = m q'$, $L_B = q'$: grid spacing is $2/q'$ and $|\eps(l - L_0)| \le 1/(8q')$; the central interval $(-1/q', 1/q')$ holds $\le 1$ point (cost $\le \frac{M_0}{2 m q'}$), and annuli $[\frac{2k-1}{q'}, \frac{2k+1}{q'}) \cup (-\frac{2k+1}{q'}, -\frac{2k-1}{q'}]$ ($\|2\alpha l\| \ge \frac{3(2k-1)}{4q'}$) sum to $\le \frac{4\sqrt{2 M_0 C}\,q'}{x}$ per block.
+\item Odd $q' \le Q_1/8$, $L_0 = 2m q'$, $L_B = 2q'$: grid spacing is $1/q'$ and $|\eps(l - L_0)| \le 1/(4q')$; the central interval $(-1/q', 1/q')$ holds $\le 2$ points (cost $\le \frac{M_0}{2 m q'}$), and annuli $[\frac{k}{q'}, \frac{k+1}{q'}) \cup (-\frac{k+1}{q'}, -\frac{k}{q'}]$ ($\|2\alpha l\| \ge \frac{3k}{4q'}$) sum to $\le \frac{16\sqrt{2 M_0 C}\,q'}{3x}$ per block of length $2q'$.
+\item Large $q' \in (Q_1/8, Q_1]$, $L_B \le q'$: $|\eps(l - L_0)| \le 1/q'$; $(-2/q', 2/q')$ holds $\le 4$ points (cost $\le \frac{2M_0}{L_0}$), and annuli $[\frac{k+1}{q'}, \frac{k+2}{q'}) \cup (-\frac{k+2}{q'}, -\frac{k+1}{q'}]$ ($\|2\alpha l\| \ge k/q'$) sum to $\le \frac{4\sqrt{2 M_0 C}\,q'}{x}$ per block.
+\end{enumerate}
+
+For all $z \in [1, 1.32]$, the common annulus floor $\sum F \cdot 4\sqrt{2 M_0 C}\,Y/x$ strictly decreases in $z$ and is $< 0.000535$ at $z = 1$, while non-nearest tails $\sum 6 F C Y(Y+1)/x^2 < 4 \cdot 10^{-9}$, together $< 0.00054$.
+
+\emph{Case~1 ($q_{\min} < q' \le Q_1/8$):} Two first blocks at $q' = Q_1/8$ scale with $R/r$ and peak at $(z = 1.32, r = R)$ with total $\le 0.000646 (R/r)$. Set $(p, \nu_0) = (1, 0)$ for even $q'$ and $(2, 1)$ for odd $q'$. Charge the singleton $l = q'$ when $q'$ is odd (and $q' \le Y$), then cover $(pq', Y]$ by blocks $(mpq', (m+1)pq']$ ($m \ge 1$). Strictly fewer than $Y/(pq')$ such later blocks intersect $(pq', Y]$, so their entire annulus cost fits inside the common floor $< 0.000535$ with zero extra overhead. For central hits, put $t = pq'$, $b = \log_+(W/t)$, $c = \log_+(Y_1/t)$. Using $H_M \le 1 + \log M$ and $\sum_{m=1}^M \frac{\log(m+1)}{m} \le \log 2 + 1 + \frac12(\log M)^2 < \frac12(\log M)^2 + 1.71$ (via $\log(1 + 1/u) \le 1/u$), after removing $1.22/(2q')$, the central hits of $I_a, I_b, I_c$ are bounded respectively by
+\[
+  \nu_0\log(x/q') + \log(x/t)(1 + b) - \tfrac12 b^2,\qquad
+  1.4(\nu_0 + 1 + b),\qquad
+  \nu_0\log q' + \log t(1 + c) + \tfrac12 c^2 + 1.71.
+\]
+The $I_a, I_b$ brackets decrease for all $t \ge t_0 := p q_{\min}$ (and dominate any odd singleton when $t > W$). For $I_c$, the derivative $\frac{d}{d\log t}(\nu_0\log q' + \log t + \frac12((\log Y_1)^2 - (\log t)^2)) \le 2 - \log t < 0$ applies on $t \le Y_1$, maximizing the bracket at $t_0 = p q_{\min} \le 2 B_1 < Y_1$; for $t > Y_1$, no later blocks exist and any odd singleton $l = q' \le Y_1$ contributes at most $\log Y_1$ inside the bracket, already paid at $t_0$ since $\log t_0 \ge 1$ gives $\log t_0(1 + \log(Y_1/t_0)) \ge \log Y_1$. Scaling by $r/R$, evaluating at $(q' = q_{\min}, r = R, z = 1.32)$ gives $\le (0.001103 + 0.000040 + 0.002002)(R/r) = 0.003145(R/r)$ for even $q'$ and $\le (0.001142 + 0.000041 + 0.002015)(R/r) = 0.003198(R/r)$ for odd $q'$. Adding the two first blocks gives total $1/r$ coefficient $\le 0.003844(R/r) < 0.00395(R/r)$.
+
+\emph{Case~2 ($Q_1/8 < q' \le \lfloor Q_1 \rfloor$):} One first block up to $L_1 = \min(q' - 1, \lfloor Q_1/2 \rfloor, Y)$ at $q' = Q_1$ peaks at $(z = 1.32, r = R)$ with cost $\le 0.00292(R/r)$. Since $W/Q_1 < 0.0003 < 1/8$, only $I_c$ can extend past $L_1$. If $q' \le \lfloor Q_1/2 \rfloor$, charge the singleton $l = q'$ (cost $\le \frac{1}{2q'} < \frac{4}{Q_1}$); if $q' > \lfloor Q_1/2 \rfloor$ (so $L_1 = \lfloor Q_1/2 \rfloor$) and $Y_1 > L_1$, insert one transition block $(L_1, \min(q', 2L_1, Y_1)]$ and charge the singleton $l = q'$ whenever $2L_1 < q' \le Y_1$ (at most one point since $q' \le \lfloor Q_1 \rfloor \le 2L_1 + 1$, catching odd $q' = \lfloor Q_1 \rfloor$ even for nonintegral $Q_1$) so that $L_0 < l \le 2L_0$ holds strictly on every block, followed by blocks $(mq', (m+1)q']$ ($1 \le m \le \lfloor Y_1/q' \rfloor$) truncated at $Y_1$. The latter number $< Y_1/q'$ and fit inside the common floor, while the single transition block adds annulus cost $\le 1.22(\log Y_1) \cdot 4\sqrt{2(1.22)}\,Q_1/x < 0.000182(R/r)$. For central hits on $(L_1, Y_1]$ (before the weight $1.22\log Y_1$, vanishing when $8Y_1 \le Q_1$), transition plus singleton costs at most $\frac{2}{L_1} + \frac{1}{2q'} < \frac{8}{Q_1}$ (since $Q_1 > 2 \cdot 10^{10}$) and later blocks with $q' > Q_1/8$ contribute at most $\frac{16}{Q_1}(1 + \log_+(8Y_1/Q_1))$, giving total cost $\le 1.22(\log Y_1)\frac{8}{Q_1}(3 + 2\log_+(8Y_1/Q_1))\one_{8Y_1 > Q_1} < 3.1 \cdot 10^{-7} < 10^{-6}$ (peaking at $z = 1, r = B_1$). Thus Case~2 gives total $1/r$ coefficient $\le 0.00311(R/r) < 0.00395(R/r)$. Taking the maximum of both cases proves \eqref{eq:21a}.
+\end{proof}
+
+To achieve complete uniformity as $L \to \infty$ in Regime~II, we next establish three elementary lemmas and the unconditional signed-cancellation Type~I theorem.
+
+\begin{lemma}[Auxiliary estimates for Regime~II Type~I]\label{lem:unimodal}
+\mbox{}
+\begin{enumerate}
+\item[(i)] Under Regime~II near parameters ($h \in [1, z']$, $V \ge 1.6 e^{15.212 h} > 6.46 \cdot 10^6$, $q \le d \le W = e^{20h + 0.8}$),
+\[
+  0 < 18.92 < \log(x/d) - \sum_{\substack{1 \le k \le V \\ k\,\odd}} \frac{\Lambda(k)}{k} < 40h - \log q + 1.23.
+\]
+\item[(ii)] \emph{(Unimodal progression lemma.)} For $A > 0$, $B \in \RR \setminus \{0\}$, $t_1 \in \RR$, set $f(d) := \min(1/d,\, A d/(B + t_1 d)^2)$ on $(0, \infty)$ (with $A d/0 := +\infty$). Then $f$ is unimodal on $(0, \infty)$, and for every $W > 0$, $q_1 \ge 1$, and residue class $r \pmod{q_1}$,
+\[
+  \sum_{\substack{1 \le d \le W \\ d \equiv r \pmod{q_1}}} f(d)
+  \le \frac{1}{q_1}\int_0^W f(d)\,dd + \sup_{d \in (0, W]} f(d).
+\]
+\item[(iii)] \emph{(Peak majorant.)} For all $u > 0$, $c \ge 0$, and $a > 0$, $u\min(1, a^2/(u - c)^2) \le c + a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i)} By Lemma~\ref{lem:elem}(ii), $\sum_{k \le V}\Lambda(k)/k \in [\log V - 1,\, \log V + 0.5]$, while $\sum_{2^r \le V,\, r \ge 1}(\log 2)/2^r \in [(\log 2)(1 - 2^{-19}),\, \log 2]$. Subtracting from $\log(x/d) - \log V = 40h - \log 1.6 - \log d$ gives both inequalities.
+
+\emph{(ii)} Put $h_1(d) = 1/d$ and $h_2(d) = A d/(|B| + \sigma |t_1| d)^2$ ($\sigma = \sgn(B t_1)$). If $\sigma \ge 0$, $h_2$ rises then falls (or rises linearly if $t_1 = 0$) while $h_2/h_1$ strictly increases, so $f = \min(h_1, h_2)$ is unimodal; if $\sigma = -1$, $h_2$ rises to $+\infty$ at $d_* = |B|/|t_1|$ crossing $h_1$ once at $d_1 < d_*$, while on $(d_*, \infty)$ both $h_1$ and $h_2$ strictly decrease, so $f$ is again unimodal with peak $d_{\max}$. For progression points $d_1 < \dots < d_m$ in $[1, W]$, bounding points left of $d_{\max}$ by right-hand integrals $\frac{1}{q_1}\int_{d_j}^{d_{j+1}} f$, points right of $d_{\max}$ by left-hand integrals $\frac{1}{q_1}\int_{d_{j-1}}^{d_j} f$, and the straddling pair $d_{j_0} \le d_{\max} < d_{j_0+1}$ by $f(d_{j_0}) + f(d_{j_0+1}) \le \min(f(d_{j_0}), f(d_{j_0+1})) + \sup f \le \frac{1}{q_1}\int_{d_{j_0}}^{d_{j_0+1}} f + \sup f$ proves the claim.
+
+\emph{(iii)} Immediate for $u \le c + a$; for $u > c + a$, $\frac{a^2 u}{(u-c)^2} = \frac{a^2}{u-c} + \frac{a^2 c}{(u-c)^2} < a + c$.
+\end{proof}
+
+\begin{theorem}[Uniform Regime~II Near Type~I bound]\label{thm:type1_r2}
+For every $L \ge 55.212$ ($z' = L/55.212 \ge 1$) and every $\alpha \in \cM(B_0(z')) \setminus \cM(R)$ with reduced $2\alpha = a/q + \Delta/x$ and $\rho = q\max(1, |\Delta|/8)$,
+\begin{equation}\label{eq:21b}
+  |I_a + I_b + I_c| \le 0.001130\left(\frac{R}{\rho}\right)^{2/5} < 0.012\left(\frac{R}{\rho}\right)^{2/5}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Recall $h = \max(1, (\log\rho)/17) \in [1, z']$, $U = e^{16h}$, $W = e^{20h+0.8}$, $T = e^{40h}$, $V \ge 1.6 e^{15.212 h}$, $Y_1 = VW = 1.6 e^{0.8 - 20h}x$, and $W/q \ge e^{3.8} > 44.7$. For each odd $l \ge 1$, partition $\ZZ$ into three pairwise disjoint sets (with nearest integer $m_0(l)$ to $2\alpha l$):
+\begin{align*}
+  M^{(0)}(l) &:= \begin{cases} \{al/q\} & q \mid l, \\ \emptyset & q \nmid l,\end{cases}\qquad
+  M^{(\nr)}(l) := \{m_0(l)\} \setminus M^{(0)}(l), \\
+  M^{(\tail)}(l) &:= \ZZ \setminus \bigl(M^{(0)}(l) \cup M^{(\nr)}(l)\bigr).
+\end{align*}
+This induces $\Phi_f(l) = \Phi_f^{(0)}(l) + \Phi_f^{(\nr)}(l) + \Phi_f^{(\tail)}(l)$ from \eqref{eq:P} and $I = I^{(0)} + I^{(\nr)} + I^{(\tail)}$, where $\Phi_f^{(0)}(l) = \one_{q \mid l}\frac{(-1)^{al/q}}{2l}\widehat f(\Delta/2)$ (zero for even $q$), $|\Phi_f^{(\nr)}(l)| \le \frac{1}{2l}\min(M_f, \frac{4 C_f l^2}{x^2(2\alpha l - m_0(l))^2})$ when $M^{(\nr)}(l) \ne \emptyset$, and $|\Phi_f^{(\tail)}(l)| \le \frac{12 C_f l}{x^2}$ since $M^{(\tail)}(l) \subseteq \ZZ \setminus \{m_0(l)\}$.
+
+\smallskip
+\noindent\emph{Step~1: Exact signed cancellation in $I^{(0)}$.}
+If $q$ is even, $I^{(0)} = 0$. Assume $q$ is odd and split $I_c^{(0)}$ into $q \mid d$ and $q \nmid d$:
+\begin{itemize}
+\item \emph{Terms with $q \mid d$:} Every odd $k \le V$ has $q \mid dk$ and $(-1)^{adk/q} = (-1)^{ad/q}$ (since $k - 1$ is even). Combining $I_a^{(0)}$ and $I_{c,\, q \mid d}^{(0)}$ \emph{before} taking absolute values cancels $\log x$ identically:
+\[
+  I_{q \mid d}^{(0)}
+  = \widehat v(\Delta/2)\sum_{\substack{1 \le d \le W \\ d\,\odd,\ q \mid d}} \lambda_d\frac{(-1)^{ad/q}}{2d}
+    \left(\log(x/d) - \sum_{\substack{1 \le k \le V \\ k\,\odd}} \frac{\Lambda(k)}{k}\right)
+    + \widehat v_1(\Delta/2)\sum_{\substack{1 \le d \le W \\ d\,\odd,\ q \mid d}} \lambda_d\frac{(-1)^{ad/q}}{2d}.
+\]
+Setting $d = qm$ ($m \le W/q$ odd), using $\sum_{m \le X,\, m\,\odd} 1/m \le 1 + \frac12\log X$, $|\lambda_d| \le 1.22$, and Lemma~\ref{lem:unimodal}(i),
+\[
+  |I_{q \mid d}^{(0)}|
+  \le \frac{1.22}{2q}\left(1 + \frac12\log\frac{W}{q}\right)
+      \Bigl[|\widehat v(\Delta/2)|(40h - \log q + 1.23) + |\widehat v_1(\Delta/2)|\Bigr].
+\]
+\item \emph{Terms with $q \nmid d$ and $q \mid dk$:} With $q_1 = q/\gcd(q, d) > 1$, $\supp(\Lambda)$ restricts non-empty $k$-sums to prime powers $q_1 = p^b$ ($p^b \mid q, b \ge 1$), for which $\sum_{k \le V,\, p^b \mid k}\frac{\Lambda(k)}{k} \le \frac{p\log p}{(p-1)p^b}$. Summing over odd $d = (q/p^b)u \le W$ cancels $p^b$, and oddness of $q$ ($p/(p-1) \le 3/2$) gives $\sum_{p^a \parallel q} a\frac{p\log p}{p-1} \le \frac32\log q$, whence
+\[
+  |I_{q \nmid d}^{(0)}| \le |\widehat v(\Delta/2)|\,\frac{1.22}{2q}\left(\frac32\log q\right)\left(1 + \frac12\log W\right).
+\]
+\end{itemize}
+Substituting $1 + \frac12\log W = 10h + 1.4$:
+\begin{itemize}
+\item If $q = \rho$: putting $u = \log\rho$, $|I^{(0)}| \le \frac{0.61}{\rho}P(h, u)$ where $P(h, u) := (40h - u + 2.63)(10h + 1.4 - u/2) + 1.5 u(10h + 1.4) = 400h^2 + 82.3h + 3.682 - (15h + 0.615)u + 0.5 u^2$. At $h = 1$, $P(1, u)$ is convex on $[\log R, 17]$ with endpoint values $P(1, \log R) < 370$ and $P(1, 17) < 366$, giving $|I^{(0)}|(\rho/R)^{2/5} \le 0.61 \cdot 370/R = 0.0011285 < 0.001129$. For $h > 1$, $u = 17h$ gives $P(h, 17h) \le 366 h^2$ and $|I^{(0)}|(\rho/R)^{2/5} \le 0.61 \cdot 366\,R^{-2/5}\,h^2 e^{-10.2 h} < 0.000063$.
+\item If $1 \le q < \rho$: $|\Delta| = 8\rho/q > 8$ gives $|\widehat v(\Delta/2)| \le \frac{1.22}{16}(q/\rho)^2$ and $|\widehat v_1(\Delta/2)| \le \frac{3.30}{16}(q/\rho)^2$, yielding $|I^{(0)}| \le \frac{0.04652\,q}{\rho^2}(65.5 h + 3.94)(10h + 1.4) < \frac{0.04652 \cdot 793 h^2}{\rho}$ and $|I^{(0)}|(\rho/R)^{2/5} < 0.000185$.
+\end{itemize}
+Hence $|I^{(0)}|(\rho/R)^{2/5} < 0.001129$ in all cases.
+
+\smallskip
+\noindent\emph{Step~2: Factored $(k, d)$ unimodal progression bound on $I_c^{(\nr)}$.}
+Keep $k \le V$ outside and $d \le W$ inside: $|I_c^{(\nr)}| \le 1.22\sum_{k \le V,\, k\,\odd}\Lambda(k)\sum_{d \le W,\, d\,\odd}|\Phi_v^{(\nr)}(dk)|$. Fix odd $k \in [1, V]$, and set $g = \gcd(q, k)$, $q_1 = q/g$, $a_1 = a(k/g)$ (so $\gcd(a_1, q_1) = 1$), and $t_1 = q_1\Delta$ ($|t_1| \le 8\rho$). For each odd $d \le W$ with $M^{(\nr)}(dk) = \{m_0(dk)\} \ne \emptyset$, the integer $s := a_1 d - m_0(dk)q_1$ is nonzero, satisfies $|s| \le \frac{q_1}{2} + \frac{|t_1|Y_1}{x} \le \rho(\frac12 + 12.8 e^{-19.2}) < \rho$, and restricts $d$ to the single residue class $d \equiv a_1^{-1}s \pmod{q_1}$ (trivial if $q_1 = 1$), with
+\[
+  |\Phi_v^{(\nr)}(dk)| \le g_{k,s}(d) := \frac{1}{2dk}\min\!\left(1,\, \frac{4 C_v q_1^2}{(sx/(dk) + t_1)^2}\right).
+\]
+Apply Lemma~\ref{lem:unimodal}(ii) to $2k\,g_{k,s}(d)$ for each $1 \le |s| < \rho$:
+\begin{itemize}
+\item \emph{Integral sum:} Substituting $u = |s|x/(dk)$ and summing over $s \ne 0$ via Tonelli (bounding $\lfloor Wku/x \rfloor \le Wku/x$, which cancels $k$ and $u$ identically) yields
+\[
+  \sum_{s \ne 0}\frac{1}{q_1}\int_0^W g_{k,s}(d)\,dd
+  \le \frac{W}{2 q_1 x}\int_{-\infty}^\infty \min\!\left(1,\, \frac{4 C_v q_1^2}{w^2}\right)dw
+  = \frac{4\sqrt{C_v}\,W}{x}.
+\]
+\item \emph{Supremum sum:} Using $|sx/(dk) + t_1| \ge \bigl||s|x/(dk) - |t_1|\bigr|$ and Lemma~\ref{lem:unimodal}(iii) ($c = |t_1|, a = 2q_1\sqrt{C_v}$), $\sup_{d \in (0, W]} g_{k,s}(d) \le \frac{|t_1| + 2q_1\sqrt{C_v}}{2|s|x} \le \frac{(8 + 2\sqrt{C_v})\rho}{2|s|x}$, summing over $1 \le |s| < \rho$ to at most $\frac{(8 + 2\sqrt{C_v})\rho(1 + \log\rho)}{x}$.
+\end{itemize}
+Summing over odd $k \le V$ multiplies by $\psi_0(V) \le 1.5 V = 2.4 x e^{-40h}$, cancelling $x$ identically:
+\[
+  |I_c^{(\nr)}| \le 1.22 \cdot 2.4\,e^{-40h}\bigl(4\sqrt{C_v}\,W + (8 + 2\sqrt{C_v})\rho(1 + \log\rho)\bigr)
+  \le 28.8\,e^{-20h} + 29.9(1 + 17h)e^{-23h}.
+\]
+Multiplying by $(\rho/R)^{2/5} < 0.00758\,e^{6.8 h}$ gives a strictly decreasing function of $h \ge 1$; at $h = 1$, $|I_c^{(\nr)}|(\rho/R)^{2/5} < 7.80 \cdot 10^{-7}$.
+
+\smallskip
+\noindent\emph{Step~3: Non-resonant $I_a, I_b$ and tails $I^{(\tail)}$.}
+For $I_a^{(\nr)}, I_b^{(\nr)}$, $s = ad - m_0(d)q$ obeys $|s| \ge 1$ while $|q\Delta|/(x/d) \le 8 e^{0.8 - 18.212 h} < 2.2 \cdot 10^{-7}$ (as $L \ge 55.212 h$), giving $|\Phi_f^{(\nr)}(d)| \le 2.005 C_f q^2 d/x^2$. Combining with $|\Phi_f^{(\tail)}(d)| \le 12 C_f d/x^2$ and $\sum_{d \le W,\, d\,\odd} d \le 0.26 W^2$ gives $|I_a^{(\nr)} + I_a^{(\tail)} + I_b^{(\nr)} + I_b^{(\tail)}|(\rho/R)^{2/5} < 1.61 \cdot 10^{-12}$. For $I_c^{(\tail)}$, $\sum_{k \le V} k\Lambda(k) \le 1.5 V^2$ gives $|I_c^{(\tail)}|(\rho/R)^{2/5} \le 0.00758 \cdot 1.22 \cdot 18 C_v(1.6 e^{0.8})^2 e^{-33.2 h} < 9.83 \cdot 10^{-15}$.
+
+Summing Steps~1--3 gives $|I_a + I_b + I_c|(\rho/R)^{2/5} < 0.001129 + 7.80 \cdot 10^{-7} + 1.62 \cdot 10^{-12} < 0.001130$, proving \eqref{eq:21b}.
+\end{proof}
+
+\begin{proposition}[Regime~II Far Type~I bound]\label{prop:type1_r2_far}
+For every $z' \ge 1$ and every $\alpha \notin \cM(B_0(z'))$,
+\begin{equation}\label{eq:21c}
+  |I_{\far}| < 0.00009\,e^{-6(z' - 1)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $h = z' \ge 1$, $r = B_0(z') = e^{17.0 h}$, $Q_1 = \lfloor x/(7.9 r) \rfloor$, and pick reduced $a/q$ with $1 \le q \le Q_1$ and $2\alpha = a/q + \Delta/x$, $|t| := |q\Delta| < 7.9 r$, so $q > 0.98 r$. For $f \in \{v, v_1\}$ and $1 \le l \le Y \le Y_1 = 1.6 e^{0.8 - 19.75 h}x$, set $k = al - m_0(l)q$; then $|k| \le \frac{q}{2} + \frac{|t|Y_1}{x} \le q$ and the nearest-integer Poisson term is at most $g_k(l) = \frac{1}{2l}\min(M_f, \frac{4 C_f q^2}{(kx/l + t)^2})$. For $k = 0$ ($q \mid l$), $\sum_{q \mid l,\, l \le Y} g_0(l) \le \frac{M_f}{2q}(1 + \log_+(Y/q))\one_{q \le Y}$. For $k \ne 0$, applying Lemma~\ref{lem:unimodal}(ii)--(iii) to $2 g_k(l)/M_f$ on $al \equiv k \pmod q$ and summing over $1 \le |k| \le q$ yields integral sum $\le \frac{4\sqrt{M_f C_f}\,Y}{x}$ and supremum sum $\le (1 + \log Q_1)(\frac{7.9 M_f r}{x} + \frac{2\sqrt{M_f C_f}}{7.9 r})$. Non-nearest tails cost $\le 6 C_f Y(Y+1)/x^2 \le 6.06 C_f (Y/x)^2$ (valid for $Y \ge 100$, holding at both cutoffs $Y = W$ and $Y = Y_1$). Weighting $I_a, I_b, I_c$ by $1.16 L, 1.16, 1.16\log Y_1$ (as $|\lambda_d| < 1.16$ in Regime~II far), each of the four pieces after extracting $e^{-6(h-1)}$ decreases in $h \ge 1$ and at $h = 1$ gives at most $2.6 \cdot 10^{-5}$, $4.7 \cdot 10^{-5}$, $1.8 \cdot 10^{-6}$, and $10^{-10}$, summing to $< 0.00009\,e^{-6(z'-1)}$.
+\end{proof}
+
+\subsection{Bilinear sums, extra near spacing, and uniform gain envelope}
+
+For $1.0 \le s \le 1.6$ and $Y = sx/M$, the condition $M/2 < m \le M$ and $Y/2 < n \le Y$ integrates $\frac{4}{MY}\frac{dM}{M} = \frac{4}{sx}\frac{dM}{M}$ to $\frac{1}{sx}\eta(mn/(sx))$; averaging against $b(s)\,ds$ recovers $\frac{1}{x}v(mn/x)$. Because the inner $n$-sum requires $n \in (Y/2, Y]$ and $n > V = 1.6 x/T$, it vanishes identically unless $Y = sx/M > V$, i.e., unless $M < T_s := sT/1.6 \le T$. Thus $II$ is the $b(s)\,ds$-average of
+\[
+  \int_{3 \le M < T_s} \frac{4}{MY}
+  \sum_{\substack{M/2 < m \le M \\ m > 1,\, m\,\odd}} \beta_m
+  \sum_{\substack{Y/2 < n \le Y \\ n > V,\, n\,\odd}} \Lambda(n) e(\alpha mn)\,\frac{dM}{M},
+\]
+with active integration domain $M \in [3, T_s)$ (where $Y = sx/M \in (V, sx/3]$ strictly).
+
+\begin{lemma}[Beurling--Selberg large sieve]\label{lem:bs}
+For any integer set $S \subset [a, b]$ and frequencies $\theta_1, \dots, \theta_R \in \TT$ satisfying $\|\theta_i - \theta_{i'}\| \ge \delta \in (0, 1]$ ($i \ne i'$), the matrix $T_{r,n} = e(n\theta_r)$ satisfies $\|T\|_{\op}^2 \le (b - a) + \delta^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Set $K(t) := (\frac{\sin \pi t}{\pi t})^2$ and $B(t) := (\frac{\sin \pi t}{\pi})^2(\sum_{n \ge 0}(t - n)^{-2} - \sum_{n < 0}(t - n)^{-2} + 2/t)$. Since $\sum_{n \in \ZZ} K(t - n) = 1$, integral comparison for $t > 0$ gives $0 \le B(t) - 1 = 2(\frac{\sin\pi t}{\pi})^2(\frac{1}{t} - \sum_{m \ge 1}(t+m)^{-2}) \le 2 K(t)$, while $B(t) + B(-t) = 2 K(t)$, so $B(t) \ge \sgn(t)$ everywhere with $\int_{\RR}(B(t) - \sgn(t))\,dt = 1$. Writing $B(t) = \sum_{n \ge 0} K(t - n) - \sum_{n < 0} K(t - n) + 2t K(t)$ with $2t K(t) = \frac{2}{\pi}\int_0^1 \sin(2\pi u t)\,du$, the uniform bound $\sum_{n \in \ZZ}|K(t - n)| = 1$ justifies termwise pairing against Schwartz functions, so each translate $K(\cdot - n)$ and $2t K(t)$ has distributional Fourier support in $[-1, 1]$, whence $\supp(\widehat B) \subset [-1, 1]$. The majorant $\Phi(t) := \frac12(B(\delta(t - a)) + B(\delta(b - t)))$ satisfies $\Phi \ge \one_{[a, b]}$, $\int_{\RR}\Phi(t)\,dt = (b - a) + \delta^{-1}$, $|\Phi(t)| = O((1 + t^2)^{-1})$, and $\supp(\widehat\Phi) \subset [-\delta, \delta]$ with $\widehat\Phi(\pm\delta) = 0$ by continuity. For any vector $c \in \CC^R$,
+\[
+  \sum_{n \in S}\left|\sum_{r=1}^R c_r e(n\theta_r)\right|^2
+  \le \sum_{n \in \ZZ} \Phi(n)\left|\sum_{r=1}^R c_r e(n\theta_r)\right|^2
+  = \sum_{r, r'} c_r \bar c_{r'} \sum_{m \in \ZZ} \widehat\Phi(\theta_r - \theta_{r'} + m)
+  = \widehat\Phi(0)\sum_{r=1}^R |c_r|^2,
+\]
+since every off-diagonal frequency satisfies $\|\theta_r - \theta_{r'}\| \ge \delta$. By duality, $\|T\|_{\op}^2 = \|T^*\|_{\op}^2 \le \widehat\Phi(0) = (b - a) + \delta^{-1}$.
+\end{proof}
+
+\begin{proposition}[Compressed-parity bilinear bound]\label{prop:bilin}
+Let $\alpha \notin \cM(r^-)$ with $r \ge R$, $3 \le M < T_s = sT/1.6$ (so $Y = sx/M > V$, and $s \in [1.0, 1.6]$ gives $MY \ge x$). Let $E_{\bil}$ be the matrix $(e(\alpha mn))$ over odd $m \in (M/2, M]$ and odd $n \in (Y/2, Y]$. Then
+\begin{equation}\label{eq:22}
+  \frac{16}{M^2 Y^2}\|E_{\bil}\|_{\op}^2
+  \le \frac{2}{MY}\left(\frac{1}{r} + \frac{2.7}{\min(M, Y)} + \frac{15.5}{\max(M, Y)}\right).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $J = M/4$, $K = Y/4$, $J_{\max} = \max(J, K)$, $K_{\min} = \min(J, K)$. Writing odd $m = 2j + 1$ (span $< J$) and odd $n = 2k + 1$ (span $< K$), $e(\alpha mn) = e(4\alpha jk)e(2\alpha j)e(2\alpha k)e(\alpha)$. Stripping diagonal unitaries and transposing if $K > J$ gives $\|E_{\bil}\|_{\op} = \|E\|_{\op}$ where $E_{j,k} = e(\theta jk)$, $\theta = 4\alpha$, $0 \le j \le N_1 - 1 < J_{\max}$, $0 \le k \le N_2 - 1 < K_{\min}$.
+
+For any integer $1 \le h < r/2$, reducing $a_0/(2h) = a/q$ (with $a_0$ nearest to $2\alpha(2h) = \theta h$) yields $q \le 2h < r$ and $q|2\alpha - a/q| \le \|\theta h\|$; since $\alpha \notin \cM(r^-)$, $\|\theta h\| \ge 8r/x$ for all $1 \le h < r/2$. Put $\alpha_0 = 0.35$, $\tau := (\alpha_0 J_{\max} + K_{\min})^{-1} \in (0, 1)$, and $\delta_{\min} := \min_{1 \le h \le N_2 - 1}\|\theta h\|$ ($+\infty$ if $N_2 = 1$).
+\begin{itemize}
+\item \emph{Case~1 ($\delta_{\min} \ge \tau$):} Lemma~\ref{lem:bs} gives $\|E\|_{\op}^2 \le (N_1 - 1) + \tau^{-1} < 1.35 J_{\max} + K_{\min}$.
+\item \emph{Case~2 ($\delta_{\min} < \tau$):} Choose $d_* \in \{1, \dots, N_2 - 1\}$ to be the \emph{smallest global minimizer} of $h \mapsto \|\theta h\|$.
+\begin{itemize}
+\item \emph{Subcase~2a ($1 \le d_* < r/2$):} Every $1 \le h \le N_2 - 1$ satisfies $\|\theta h\| \ge \|\theta d_*\| \ge 8r/x$, so Lemma~\ref{lem:bs} gives $\|E\|_{\op}^2 < J_{\max} + x/(8r) \le J_{\max} + MY/(8r)$.
+\item \emph{Subcase~2b ($r/2 \le d_* < N_2$):} Write $\theta d_* = c + \eta$ ($c \in \ZZ, |\eta| = \delta_{\min} < \tau$). Necessarily $\gcd(c, d_*) = 1$: if $g = \gcd(c, d_*) > 1$ and $d' = d_*/g < d_*$, then $\|\theta d'\| \le |\eta|/g \le \delta_{\min}$, contradicting smallest global minimality. Partition $\{0, \dots, N_2 - 1\}$ into $L \le \lfloor (N_2 - 1)/d_* \rfloor + 1 < K_{\min}/d_* + 1$ consecutive blocks of size $\le d_*$. Within each block, distinct $k_1, k_2$ have $b = |k_2 - k_1| \in [1, d_* - 1]$, so $\|cb/d_*\| \ge 1/d_*$ and $|b\eta/d_*| < K_{\min}\tau/d_*$, giving separation $\|\theta b\| > \frac{1 - K_{\min}\tau}{d_*} = \frac{\alpha_0 J_{\max}}{d_*(\alpha_0 J_{\max} + K_{\min})}$. Summing via $EE^* = \sum_\ell E^{(\ell)}(E^{(\ell)})^*$ and using $r/2 \le d_* < K_{\min} \le J_{\max}$ and $J_{\max} K_{\min} = MY/16$:
+\[
+  \|E\|_{\op}^2
+  < \left(\frac{K_{\min}}{d_*} + 1\right)\left(J_{\max} + \left(1 + \frac{K_{\min}}{\alpha_0 J_{\max}}\right)d_*\right)
+  < \frac{MY}{8r} + J_{\max} + \frac{54}{7}K_{\min}.
+\]
+\end{itemize}
+\end{itemize}
+Multiplying by $16/(M^2 Y^2)$ with $4 \cdot 1.35 = 2 \cdot 2.7$ and $4 \cdot \frac{54}{7} < 31 = 2 \cdot 15.5$ yields \eqref{eq:22}.
+\end{proof}
+
+\begin{proposition}[Extra near spacing]\label{prop:extra_spacing}
+On $\cM(B) \setminus \cM(R)$ write $2\alpha = a/q + \Delta/x$ ($\gcd(a, q) = 1$, $\rho = q\max(1, |\Delta|/8)$) and suppose $Y = sx/M \ge 64\rho$. Set $D_2 := \sqrt{Y/(64\rho)} \ge 1$.
+\begin{enumerate}
+\item[(i)] Discarding odd prime powers $n = p^k \in (Y/2, Y]$ with $p \le D_2$ contributes to the per-$M$ bilinear integrand at most $\frac{0.75}{\sqrt{2\rho Y}}\sqrt{B(M)/M}$.
+\item[(ii)] On the surviving columns $E_{\surv}$ (odd $n \in (Y/2, Y]$ coprime to all $p \le D_2$),
+\begin{equation}\label{eq:22a}
+  \frac{16}{M^2 Y^2}\|E_{\surv}\|_{\op}^2
+  \le \frac{2}{MY}\cdot\frac{1.04}{G_q(D_2)}\left(\frac{1}{\rho} + \frac{4}{M}\right).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Keep $m = 2j + 1$ compressed (span $< M/4$) and $n \in (Y/2, Y]$ uncompressed (span $< Y/2$), so $e(\alpha mn) = e(2\alpha jn)e(\alpha n)$. For~(i), at most one power of each prime $p \le D_2$ lies in $(Y/2, Y]$, so the removed $\Lambda$-mass is at most $\psi_0(D_2) \le 1.5 D_2$; since $(M/2, M]$ holds $\le M/2$ odd integers, Cauchy--Schwarz gives $\frac{4}{MY}\sqrt{(M/2)B(M)}\cdot 1.5 D_2 = \frac{0.75}{\sqrt{2\rho Y}}\sqrt{B(M)/M}$.
+
+For~(ii), for every surviving $n$ and every $d \le D_2$ with $(d, q) = 1$, $\sum_{(c,d)=1}e(cn/d) = \mu(d)$, so Cauchy--Schwarz multiplies $\sum_j |\sum_n c_n e(2\alpha jn)|^2$ by at least $G_q(D_2)$ when summing over all translated frequencies $\theta_{j, c/d} = (\frac{aj}{q} + \frac{c}{d}) + \frac{\Delta j}{x}$. For distinct triples $(j, c/d) \ne (j', c'/d')$:
+\begin{itemize}
+\item \emph{Distinct rational centers:} Rational separation $\ge \frac{1}{q D_2^2} = \frac{64\rho}{qY}$ minus displacement $\le \frac{|\Delta|(M/4)}{x} = \frac{|\Delta|s}{4Y} \le \frac{3.2\rho}{qY}$ leaves separation $\ge \frac{60.8\rho}{qY} \ge \frac{60.8}{Y}$.
+\item \emph{Coincident rational centers ($c/d = c'/d'$ and $q \mid (j - j')$):}
+  If $|\Delta| \le 8$ ($\rho = q$), partition the $j$-indices into $\le \frac{M}{4\rho} + 1$ consecutive blocks of length $\le q$; no block has coincident centers, so Lemma~\ref{lem:bs} in $n$ (span $< Y/2$) gives $\le (\frac{M}{4\rho} + 1)(\frac{Y}{2} + \frac{Y}{60.8})\sum |c_n|^2$.
+  If $|\Delta| > 8$ ($\rho = q|\Delta|/8 > q$), keep all triples together; any coincident pair has $|j - j'| \ge q$, so its displacement obeys $\frac{8\rho}{MY} \le \frac{8\rho}{x} \le |\frac{\Delta(j-j')}{x}| \le \frac{3.2\rho}{qY} \le 0.05 < \frac12$ (no wrap-around), and one application of Lemma~\ref{lem:bs} with $\delta = \min(60.8/Y, 8\rho/(MY))$ gives $\le (\frac{Y}{2} + \frac{Y}{60.8} + \frac{MY}{8\rho})\sum |c_n|^2$.
+\end{itemize}
+Multiplying by $\frac{16}{M^2 Y^2}$ and using $1 + \frac{1}{30.4} < 1.033 < 1.04$ proves \eqref{eq:22a}.
+\end{proof}
+
+\begin{lemma}[Primorial totient bound and uniform gain envelope]\label{lem:gain}
+For every $\rho \ge R = 200000$ and integer $1 \le q \le \rho$,
+\[
+  \frac{q}{\varphi(q)} \le 5.6 + 0.15\log(\rho/R).
+\]
+Setting $\gain(Y, q, \rho) := G_q(D_2(Y))$ for $Y \ge 64\rho$ and $1$ for $Y < 64\rho$, uniformly for all $Y > 0$, $\rho \ge R$, and $1 \le q \le \rho$,
+\begin{equation}\label{eq:22b}
+  \frac{\log Y}{\gain(Y, q, \rho)} \le C(\rho) := \begin{cases}
+    25.4\,(\rho/R)^{0.046} & (R \le \rho \le e^{17.0}),\\
+    31.7\,h & (\rho = e^{17.0 h},\ h > 1).
+  \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $P_k = \prod_{i=1}^k p_i$ be the $k$-th primorial and $A_k := P_k/\varphi(P_k)$. If $\omega(q) = k$, then $P_k \le q$ and $q/\varphi(q) \le A_k$. For $q < P_8 = 9699690$, $k \le 7$ gives $q/\varphi(q) \le A_7 = \frac{510510}{92160} < 5.54$. For $k \ge 8$, the invariant $A_k \le \frac{p_{k+1} - 1}{3}$ holds at $k = 8$ ($A_8 = 5.8472 < 22/3$) and propagates via $A_{k+1} = A_k\frac{p_{k+1}}{p_{k+1}-1} \le \frac{p_{k+1}}{3} < \frac{p_{k+2}-1}{3}$, so $A_{k+1} - A_k \le \frac13 < 0.15\log 23 \le 0.15\log p_{k+1}$. Since $A_8 < 5.6 + 0.15\log(P_8/R) = 6.1822$, the totient bound follows.
+
+For \eqref{eq:22b}, given any $A_0 \ge \max(5.54, q/\varphi(q))$, put $D_* := e^{A_0 - 1.07} > 87 > 6$ and $Y_* := 64\rho D_*^2$, with $c := \log(64\rho) - 2.14 > 0$. For $Y \le Y_*$, $\log Y/\gain \le \log Y_*$. For $Y > Y_*$, \eqref{eq:12} and \eqref{eq:10} give $G_q(D_2) \ge (\log Y - c)/(2A_0)$; since $t \mapsto \frac{2 A_0 t}{t - c}$ strictly decreases from $\log Y_*$ toward $2A_0$ as $t$ increases on $[\log Y_*, \infty)$, its maximum on $t \ge \log Y_*$ is $\log Y_* = 2 A_0 + \log(64\rho) - 2.14$. Checking $A_0 = 5.54$ on $[R, P_8)$, $A_0 = 5.85$ on $[P_8, e^{17.0}]$, and $A_0 = 5.6 + 0.15\log(\rho/R)$ for $h = (\log\rho)/17.0 > 1$ yields \eqref{eq:22b} (with $C(e^{17.0}) < 31.7 < 34.0$).
+\end{proof}
+
+\subsection{Pointwise minor-arc bookkeeping in Regimes~I and~II}
+
+With $T_s := sT/1.6 \le T$ ($s \in [1.0, 1.6]$), every $M$-integral bounding the bilinear sum $II$ in this subsection is restricted to the active support $M \in [3, T_s)$ (split into $[3, U)$ and $[U, T_s)$), on which $Y = sx/M \in (V, sx/3]$ holds strictly. Reversing integration limits between $M \in [U, T_s)$ and $Y \in (V, sx/U]$ yields the positive measure $d\nu := \frac{2 A(Y)}{Y}\frac{dM}{M} = \frac{2 A(Y)}{Y}\frac{dY}{Y}$. Because $\sum_{Y/2 < n \le Y}\Lambda(n)^2 \le A(Y)\log Y$, whenever $\frac{16}{M^2 Y^2}\|E_{\bil}\|_{\op}^2 \le \frac{2 K(M, Y)}{MY}$ on the active domain, Cauchy--Schwarz (retaining the active indicator $\one_{M < T_s}$ on the second factor and extending the nonnegative first factor to $[U, T)$) yields
+\begin{align*}
+  &\int_{U \le M < T_s} \frac{4}{MY}\|E_{\bil}\|_{\op}\sqrt{B(M) A(Y)\log Y}\,\frac{dM}{M} \\
+  &\qquad \le \left(\int_{U \le M < T} B(M)\frac{dM}{M^2}\right)^{1/2}
+      \left(\int_{U \le M < T_s} K(M, Y)\log Y\,d\nu\right)^{1/2},
+\end{align*}
+where $\int_{U \le M < T} B(M)\frac{dM}{M^2} \le \frac12\sum_{1 < m \le T,\, m\,\odd}\beta_m^2/m$ (each odd $1 < m < T$ integrates $\int_m^{2m}\frac{dM}{M^2} = \frac{1}{2m}$).
+
+To integrate $d\nu$, define $F_*(Y) := \int_1^2 \frac{2}{t^2}\sum_{n \le Y/t}\frac{\Lambda(n)}{n}\,dt$. Then $F_*'(Y) = \frac{2 A(Y)}{Y^2}$ almost everywhere (so $d\nu = dF_*(Y)$), and by Lemma~\ref{lem:elem}(ii), $R_*(Y) := F_*(Y) - \log Y + (1 - \log 2) \in [-1, 0.5]$ for all $Y \ge 200$. Integration by parts on $(V, sx/U] \subseteq (V, 1.6 x/U]$ ($a_0 := \log V$, $b_0 := \log(1.6 x/U) \ge \log(sx/U)$) gives
+\[
+  \int_{U \le M < T_s} d\nu \le (b_0 - a_0) + 1.5,\qquad
+  \int_{U \le M < T_s} \log Y\,d\nu \le \frac{b_0^2 - a_0^2}{2} + 1.5\,b_0.
+\]
+Whenever an upper integration limit is enlarged below, only nonnegative majorants valid on the enlarged range are extended. Directly, $\frac{d}{dM}\bigl(-\frac{\log(sx/M) - 1}{M}\bigr) = \frac{\log(sx/M)}{M^2}$, so $\int_U^{sx}\frac{\log(sx/M)}{M^2}\,dM = \frac{\log(sx/U) - 1}{U} + \frac{1}{sx} \le \frac{b_0 - 1}{U} + \frac{1}{x}$.
+
+\smallskip
+\noindent\textbf{Regime~I ($1 \le z \le 1.32$).}
+Here $a_0 = 12.828 z + \log 1.6$, $b_0 = 29.028 z + \log 1.6$, and by \eqref{eq:20}, $\int_{U \le M < T} B(M)\frac{dM}{M^2} \le 4.75$. Applying \eqref{eq:22} on the active domain $M \in [U, T_s)$ for both near ($r = \rho$) and far ($r = B_1 = e^{16}$) regions with $1/\min(M, Y) \le 1/M + 1/Y$:
+\begin{enumerate}
+\item \emph{$M$-term:} On $[U, T_s)$, split at $M_1 = sx/10^9$: on $M \le M_1$, $Y \ge 10^9$ gives $2A(Y)/Y \le 1.02$ by \eqref{eq:4}; on $M \in (M_1, T_s)$, $Y > V > 5.94 \cdot 10^5 > 4 \cdot 10^5$ gives $2A(Y)/Y \le 1.42$ (excess $\le 0.40$). Extending the nonnegative majorants to $[U, sx]$ and $[M_1, sx]$ with $2.7 \cdot 1.02 = 2.754$ gives
+\[
+  \int_{U \le M < T_s} \frac{2.7\log Y}{M}\,d\nu
+  \le \frac{2.754(b_0 - 1)}{U} + \frac{1.08 \cdot 10^9(\log 10^9 - 1) + 4}{x}
+  \le 0.000218\,z\,e^{-12.80(z-1)}.
+\]
+\item \emph{$Y$-term:} Using $2A(Y)/Y \le 1.42$ on $Y \in (V, sx/U]$ and extending $\frac{3.834\log Y}{Y^2}$ to $(V, \infty)$ via $\int_V^\infty \frac{\log Y}{Y^2}\,dY = \frac{a_0 + 1}{V}$,
+\[
+  \int_{U \le M < T_s} \frac{2.7\log Y}{Y}\,d\nu
+  \le 3.834\,\frac{12.828 z + \log 1.6 + 1}{1.6\,e^{12.828 z}}
+  \le 0.000092\,z\,e^{-12.828(z-1)}.
+\]
+\item \emph{$\max(M, Y)$-term:} Setting $u = \log(M/\sqrt{sx})$ and extending the nonnegative majorant to $u \in \RR$ gives
+\[
+  \int_{U \le M < T_s} \frac{15.5\log Y}{\max(M, Y)}\,d\nu
+  \le \frac{22.01(L + 2)}{\sqrt{x}} < 0.000001\,z\,e^{-12.80(z-1)}.
+\]
+\item \emph{Envelopes:} Multiplying items~(1)--(3) by $4.75$ gives $< 0.00148 < 0.001600$, defining
+\begin{equation}\label{eq:23}
+  B_{\env}(z) := 0.001600\,z\,e^{-12.80(z-1)}.
+\end{equation}
+For the $1/r$ integral, $\frac{b_0^2 - a_0^2}{2z^2} + \frac{1.5 b_0}{z^2}$ decreases on $z \ge 1$ and equals $390.90 < 391$ at $z = 1$, giving $K_1'(z) := 4.75 \cdot 391 z^2 = 1857.25 z^2$ and
+\begin{equation}\label{eq:24}
+  A_{\env}(z) := 0.009287\,z^2 > \frac{K_1'(z)}{R},\qquad
+  J_{\env}(z) := 0.000210\,z^2 > \frac{K_1'(z)}{B_1}.
+\end{equation}
+\item \emph{Small-$M$ ($3 \le M < U$):} Here $Y > x/U > 4 \cdot 10^{12} > 10^9$, so $2A(Y)/Y \le 1.02$, $\log Y < 42.3 z$, and $15.5/Y$ is absorbed into $(1.65^2 - 2.7)/M$. Integrating Lemma~\ref{lem:divisor_ms} ($0.36 + 0.44\sqrt{10^4/U} < 0.44$) and using that $\sqrt{z}/D_1(z)$ decreases on $z \ge 1$:
+\[
+  |II_{M < U}| \le \frac{0.44\sqrt{1.02 \cdot 42.3}}{2.80}\left(\frac{1}{\sqrt{r}} + \frac{3.30}{\sqrt{U}}\right)
+  < 1.04\left(\frac{1}{\sqrt{r}} + \frac{3.30}{\sqrt{U}}\right),
+\]
+yielding a $U$-part $< 0.00571 e^{-6.40(z-1)}$, a far $r$-part $< 0.00035$, and a near $r$-part $< 0.00233(R/\rho)^{1/2}$.
+\end{enumerate}
+
+For every $A > 0$, $B \ge 0$, and $0 < t \le 1$, multiplying by $(\sqrt{At+B} + \sqrt{B})(\sqrt{A+B} + \sqrt{B})$ gives the exact algebraic floor-excess inequality
+\begin{equation}\label{eq:25}
+  \sqrt{A t + B} - \sqrt{B} \le \sqrt{t}\bigl(\sqrt{A + B} - \sqrt{B}\bigr).
+\end{equation}
+Inserting the upper envelopes $A_{\env}, B_{\env}, J_{\env}$ \emph{before} applying \eqref{eq:25} (with $t = R/\rho$), we track division by $\lambda_1 \ge 1 - 10^{-6}$ and proper odd prime powers ($\le 2.24 \cdot 2.8/\sqrt{x} < 10^{-8} < 10^{-6}$) explicitly on $z \in [1, 1.32]$: the global radical satisfies $\sqrt{B_{\env}(z) + J_{\env}(z)} < 0.045$, so its division loss is $< 0.045 \cdot 10^{-6}/(1 - 10^{-6}) < 10^{-7}$ (absorbed along with prime powers and $(|I_{\far}| + 0.00035)/(1 - 10^{-6})$ into $0.00195$); the near excess satisfies $\Delta_{\env}(z) := \sqrt{A_{\env}(z) + B_{\env}(z)} - \sqrt{B_{\env}(z)} \le \sqrt{A_{\env}(z)} \le 1.32\sqrt{0.009287} < 0.128$, so dividing $\Delta_{\env}(z) + 0.00395$ by $\lambda_1 \ge 1 - 10^{-6}$ adds at most $\frac{0.00395 + 0.128 \cdot 10^{-6}}{1 - 10^{-6}} < 0.0045$ to $\Delta_{\env}(z)$; and the small-$M$ parts scale as $0.00571/(1 - 10^{-6}) < 0.00572$ and $0.00233/(1 - 10^{-6}) < 0.0024$. Combining with \eqref{eq:21a} yields for all $z \in [1, 1.32]$: on the far region $\alpha \notin \cM(B_1)$ (the full complement of $\cM(B_1)$, even where no $\rho$ is assigned),
+\begin{equation}\label{eq:26a}
+  \frac{|P_v(\alpha)|}{x}
+  \le F_{\glob}(z)
+  := \sqrt{B_{\env}(z) + J_{\env}(z)} + 0.00572\,\sqrt{z}\,e^{-6.40(z-1)} + 0.00195,
+\end{equation}
+and on the near region $\alpha \in \cM(B_1) \setminus \cM(R)$,
+\begin{equation}\label{eq:26b}
+  \frac{|P_v(\alpha)|}{x}
+  \le F_{\glob}(z) + \bigl(\Delta_{\env}(z) + 0.0024\sqrt{z} + 0.0045\bigr)\left(\frac{R}{\rho}\right)^{1/2}.
+\end{equation}
+
+\smallskip
+\noindent\textbf{Regime~II ($L \ge 55.212$, $z' = L/55.212 \ge 1$).}
+\begin{enumerate}
+\item \emph{Near region ($\alpha \in \cM(B_0(z')) \setminus \cM(R)$, $h = \max(1, (\log\rho)/17) \in [1, z']$):} Here $V \ge V_h := 1.6 e^{15.212 h} > 6.46 \cdot 10^6$, $U = e^{16.0 h}$, $D_1 = 4.0 h + 0.8 \ge 4.80$, and by \eqref{eq:20}, $\int_{U \le M < T} B(M)\frac{dM}{M^2} \le 3.115 < 3.16$.
+\begin{itemize}
+\item \emph{Main range $U \le M < T_s$ (active domain, $Y \in (V, sx/U]$):} Combining \eqref{eq:22a} ($Y \ge 64\rho$) and \eqref{eq:22} ($Y < 64\rho$) with \eqref{eq:22b} bounds $K(M, Y)\log Y$ everywhere on the active domain by $C(\rho)\bigl(\frac{1.04}{\rho} + \frac{4.16}{M} + \frac{2.7}{Y} + \frac{15.5}{\max(M,Y)}\bigr)$. Using $\int_{U \le M < T_s} d\nu \le 24.0 h + 1.5 \le 25.5 h$ (independent of $z'$ since $b_0 - a_0 = \log(T/U) = 24h$), splitting the $M$-term at $sx/10^9$ ($\int_{U \le M < T_s}(\frac{4.16}{M} + \frac{15.5}{\max(M,Y)})\,d\nu < \frac{4.3}{U}$), and $2A(Y)/Y \le 1.40$ on $Y > V$ ($\int_{U \le M < T_s} \frac{2.7}{Y}\,d\nu < \frac{3.834}{V_h}$) yields
+\[
+  |II_{\near,\, M \ge U}|
+  \le \sqrt{3.16\,C(\rho)\left(\frac{1.04 \cdot 25.5 h}{\rho} + \frac{4.3}{U} + \frac{3.834}{V_h}\right)}.
+\]
+\item \emph{Small-$M$ ($3 \le M < U$):} Here $Y \ge x/U = e^{55.212 z' - 16.0 h} \ge e^{39.212 h} > \max(10^9, 64\rho)$, so \emph{both} \eqref{eq:4} and extra spacing \eqref{eq:22a}--\eqref{eq:22b} hold throughout $[3, U)$, eliminating all $z'$-growth. By Lemma~\ref{lem:divisor_ms}, the Regime~II effective small-$M$ coefficient is $< 0.34 < 0.375$, giving
+\[
+  |II_{\near,\, M < U}|
+  \le \frac{0.375\sqrt{1.02 \cdot 1.04\,C(\rho)}}{4.0 h + 0.8}\left(\frac{1}{\sqrt{\rho}} + \frac{4}{\sqrt{U}}\right).
+\]
+\item \emph{Removed columns:} Cauchy--Schwarz with Proposition~\ref{prop:extra_spacing}(i) over the active domain $M \in [3, T_s)$ (where $\int_3^{T_s} Y^{-1}\frac{dM}{M} = \int_V^{sx/3} \frac{dY}{Y^2} \le \frac{1}{V_h}$) gives $|II_{\near,\, \rem}| < \frac{0.75\sqrt{3.16}}{\sqrt{\rho V_h}}$ ($< 1.2 \cdot 10^{-6}$ at $h = 1, \rho = R$).
+\end{itemize}
+After multiplying by $(\rho/R)^{2/5}$, the $h = 1$ envelopes are log-convex (hence convex) in $\log(\rho/R)$, maximized at an endpoint: at $\rho = R$ ($C = 25.4$), $0.10359 + 0.00146 + 0.000002 < 0.10506$; at $\rho = e^{17.0}$ ($(e^{17.0}/R)^{2/5} < 6.80442$, $C < 31.7$), $6.80442(0.01476 + 0.00071 + 10^{-6}) < 0.1053 < 0.109$ (and $< 0.10897 < 0.109$ even with $C = 34.0$). For $h > 1$ ($\rho = e^{17.0 h}$), after multiplying by $e^{6.8 h}$, every radicand term scales as $h^2 e^{-3.4 h}, h e^{-2.4 h}, h e^{-1.612 h}$ (all strictly decreasing on $h \ge 1$), and the small-$M$ and removed terms likewise strictly decrease. Combining $|II_{\near}| \le 0.109(R/\rho)^{2/5}$ with Theorem~\ref{thm:type1_r2}, $\lambda_1 > 1 - 10^{-7}$, and proper odd prime powers (at most $2.24 \cdot 2.8 e^{-27.606 z'}$, which is at most $2.24 \cdot 2.8 e^{-27.606 z'}(e^{17 z'}/R)^{2/5} < 10^{-9}$ times $(R/\rho)^{2/5}$) yields
+\[
+  \frac{0.109 + 0.001130}{1 - 10^{-7}} + 10^{-9} < 0.1102,
+\]
+proving uniformly for all $z' \ge 1$:
+\begin{equation}\label{eq:26c}
+  \frac{|P_v(\alpha)|}{x} \le 0.1102\left(\frac{R}{\rho}\right)^{2/5} < 0.111\left(\frac{R}{\rho}\right)^{2/5} < 0.122\left(\frac{R}{\rho}\right)^{2/5}.
+\end{equation}
+
+\item \emph{Far region ($\alpha \notin \cM(B_0(z'))$, $r = e^{17.0 h}$, $h = z' \ge 1$):} Here $V = 1.6 e^{15.712 h} > 1.065 \cdot 10^7$, $a_0 = 15.712 h + \log 1.6$, $b_0 = 38.712 h + \log 1.6$, $D_1 = 3.25 h + 0.8 \ge 4.05$, and by \eqref{eq:20}, $\int_{U \le M < T} B(M)\frac{dM}{M^2} \le 3.635 < 3.75$. By \eqref{eq:22} on $M \in [U, T_s)$: $\int_{U \le M < T_s}\log Y\,d\nu \le 696 h^2$; the $M$-term (split at $sx/10^9$) is $\le 2.76 \cdot 38.712 h/U$; the $Y$-term ($2A(Y)/Y \le 1.40$) is $\le 3.78 \cdot 17.183 h/V$; and the $\max(M,Y)$-term is $\le 1.5 \cdot 10^{-9} h e^{-27.606(h-1)}$. Multiplying inside $\sqrt{\cdot}$ by $e^{12 h}$, every term decreases on $h \ge 1$, giving $|II_{\far,\, M \ge U}| \le 0.01258\,e^{-6(h-1)}$. On $3 \le M < U$, $Y \ge e^{38.712 h} > 10^9$, $\log Y \le 55.683 h$, and Lemma~\ref{lem:divisor_ms} (Regime~II effective coefficient $< 0.34$) give $|II_{\far,\, M < U}| \le \frac{0.34\sqrt{1.02 \cdot 55.683 h}}{3.25 h + 0.8}(e^{-8.5 h} + 3.30 e^{-8.25 h}) < 0.000675\,e^{-6(h-1)}$. Combining with \eqref{eq:21c} gives $0.01258 + 0.000675 + 0.00009 = 0.013345$; dividing by $\lambda_1 > 1 - 10^{-7}$ and adding proper odd prime powers $\le 2.24 \cdot 2.8 e^{-27.606 z'} e^{6(z'-1)}\,e^{-6(z'-1)} < 10^{-9} e^{-6(z'-1)}$ gives $(0.013345)/(1 - 10^{-7}) + 10^{-9} < 0.01335$, proving uniformly for all $z' \ge 1$:
+\begin{equation}\label{eq:26d}
+  \frac{|P_v(\alpha)|}{x} \le 0.01335\,e^{-6(z' - 1)} < 0.014\,e^{-6(z' - 1)}.
+\end{equation}
+\end{enumerate}
+
+\subsection{Primitive-conductor lift, weighted energy ratios, and minor-arc totals}\label{sec:minor_total}
+
+Throughout this subsection, $D_0 \ge 2$ denotes an even integer parameter arising from the conductor lift (distinct from the threshold $D = 4 \cdot 10^{18}$ of Section~\ref{sec:base}).
+
+\begin{theorem}[General primitive-conductor lift]\label{thm:lift}
+Let $Q = \sqrt{x/32}$, $1 \le R < B < Q$, and $\sigma > 0$. For $\alpha \in \cM(Q)$ with unique reduced $2\alpha = a/q + \Delta/x$ ($q \le Q$, $|\Delta| \le 8Q/q$), put $\rho(\alpha) = q\max(1, |\Delta|/8)$. Then
+\begin{equation}\label{eq:27}
+\begin{aligned}
+  &\int_{\cM(B) \setminus \cM(R)} \left(\frac{R}{\rho(\alpha)}\right)^\sigma |Z(\alpha)|^2\,d\alpha \\
+  &\qquad \le \left(\sup_{\substack{D_0 \ge 2\text{ even} \\ D_0/2 \le h \le B}}
+      \frac{(R/h)^\sigma \displaystyle\sum_{\substack{R/h < m \le B/h \\ (m, D_0) = 1}} \frac{\mu^2(m)}{\varphi(m)\,m^\sigma}}{G_{D_0}(Q/h)}\right)
+      \int_{\TT} |Z(\alpha)|^2\,d\alpha.
+\end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $\beta := \Delta/(2x)$ and $s(\beta) := \max(1, x|\beta|/4) \ge 1$. Under $\alpha \mapsto 2\alpha$, the two preimages of $a/q$ have reduced denominators $q_0 = 2q$ (even $q$) or $q_0 \in \{q, 2q\}$ (odd $q$), so in every case $q = q'(q_0) := q_0/\gcd(2, q_0) \le Q$, $q_0 \le 2Q = \sqrt{x/8}$, $\rho(\alpha) = q'(q_0)s(\beta)$, and $\alpha \in \cM(r) \iff \rho(\alpha) \le r$ ($1 \le r \le Q$). As checked in Section~\ref{sec:energy}, these $\alpha$-arcs are pairwise disjoint and meet the geometric $H$-arcs only at shared centers for $|\beta| \le 2/x$.
+
+Applying the primitive-character Parseval identity of Lemma~\ref{lem:arc_energy} to $Z$ on $\cM(Q)$ for any measurable weight $W(\rho) \ge 0$ supported on $\rho \le Q$ and interchanging sums by Tonelli gives
+\begin{align*}
+  &\int_{\cM(Q)} W(\rho(\alpha))|Z(\alpha)|^2\,d\alpha \\
+  &\quad = \sum_{\substack{d \ge 1 \\ d \not\equiv 2 \pod 4}} \frac{d}{\varphi(d)}
+    \sideset{}{^*}\sum_{\chi^* \pmod d} \int_{\RR}
+    \left(\sum_{\substack{m_0 \ge 1,\ (m_0, d) = 1 \\ q'(dm_0)s(\beta) \le Q}}
+      \frac{\mu^2(m_0)}{\varphi(m_0)} W\bigl(q'(dm_0)s(\beta)\bigr)\right)
+    |\widetilde P_w(\chi^*, \beta)|^2\,d\beta,
+\end{align*}
+since no primitive character exists modulo $d \equiv 2 \pmod 4$.
+\begin{itemize}
+\item If $d$ is odd: put $d' = d$, $D_0 = 2d$ (even), $\kappa_d = 2$. Each squarefree $m_0$ coprime to $d$ factors uniquely as $m_0 = 2^\eps m$ ($\eps \in \{0, 1\}$, $(m, D_0) = 1$), and both values of $\eps$ share $q'(dm_0) = d'm$ and $\mu^2(m_0)/\varphi(m_0) = \mu^2(m)/\varphi(m)$.
+\item If $4 \mid d$: put $d' = d/2$, $D_0 = d$ (even), $\kappa_d = 1$. Every $m_0$ coprime to $d$ is odd ($(m_0, D_0) = 1$) with $q'(dm_0) = d' m_0$.
+\end{itemize}
+In both cases $D_0 = 2d' \ge 2$ is even, $h := s(\beta)d' \ge D_0/2$, and $\rho = hm$. Comparing $W(\rho) = (R/\rho)^\sigma \one_{R < \rho \le B}$ (which vanishes unless $D_0/2 \le h \le B$) termwise against $W(\rho) = \one_{\rho \le Q}$ (whose inner sum is $G_{D_0}(Q/h) \ge 1$, integrated over $\cM(Q) \subseteq \TT$) cancels $\kappa_d \frac{d}{\varphi(d)}|\widetilde P_w(\chi^*, \beta)|^2$ identically and proves \eqref{eq:27}.
+\end{proof}
+
+For any even $D_0 \ge 2$ and $H \ge 1$, set $A := D_0/\varphi(D_0)$ and $c_{D_0} := \sum_{p \mid D_0}\frac{\log p}{p - 1}$. Unique factorization $n = \rad(n)\cdot(\cdots)$ yields $G_{D_0}(H) \ge \sum_{n \le H,\, (n, D_0) = 1} 1/n$; M\"obius inclusion--exclusion over $a \mid \rad(D_0)$ with $|H_{\lfloor H/a \rfloor} - \log(H/a) - \gamma| \le 0.60 a/H$ (valid also for $a > H$, since $\sup_{0 < t < 1} t|\log(1/t) - \gamma| = \gamma < 0.60$) together with \eqref{eq:12} and \eqref{eq:10} gives
+\begin{equation}\label{eq:denom_bounds}
+  A G_{D_0}(H) \ge \log H + \gamma + c_{D_0} - \frac{0.60 A \cdot 2^{\omega(D_0)}}{H},
+  \quad
+  A G_{D_0}(H) \ge G(H) \ge \log H + 1.07\ \ (H \ge 6).
+\end{equation}
+Moreover, for any $d \mid 210$, $\sum_{(k,d)=1}\frac{\mu^2(k)}{k\varphi(k)} = \prod_{p \nmid d}(1 + \frac{1}{p(p-1)}) \le P_d := \frac{94}{93}\prod_{p \le 47,\, p \nmid d}(1 + \frac{1}{p(p-1)})$ (as $\sum_{r \ge 24}\frac{1}{2r(2r+1)} < \frac{1}{94}$ and $e^{1/94} < 94/93$).
+
+\begin{proposition}[Weighted energy ratio $C_{1/2}(z)$ for Regime~I]\label{prop:C_half}
+Let $z \in [1, 1.32]$, $u := 20.914(z - 1) \ge 0$, $B = B_1 = e^{16}$, $y = R/h$, and $H = Q/h$. For every even $D_0 \ge 2$ and $h \in [D_0/2, B_1]$,
+\begin{equation}\label{eq:C1}
+\begin{aligned}
+  \cR_{1/2}(D_0, h, z)
+  &:= \frac{y^{1/2}}{G_{D_0}(H)}
+      \sum_{\substack{R/h < m \le B_1/h \\ (m, D_0) = 1}} \frac{\mu^2(m)}{\varphi(m)\,m^{1/2}}
+  \le C_{1/2}(z) := \frac{5.95}{9.78 + u}.
+\end{aligned}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Note that $\log Q > 19.181 + u$, and $\frac{a}{b + u} \le \frac{5.95}{9.78 + u}$ holds for all $u \ge 0$ whenever $a \le 5.95$ and $a/b \le 5.95/9.78 = 0.60838\ldots$.
+
+\emph{Euler products:} Midpoint convexity beyond $10$ gives $\zeta(3/2) \le \sum_{n=1}^{10} n^{-3/2} + 2/\sqrt{10.5} < 2.613 < 2.62$. Multiplying by $\prod_p(1 + \frac{p^{-1/2}(1 - p^{-1/2})}{p(p-1)})$ evaluated through $47$ with tail $\le \exp(\frac{48}{47}\cdot\frac23\cdot 47^{-3/2}) < 376/375$ gives $C_*(1/2) := \prod_p(1 + \frac{p^{-1/2}}{p-1}) < 3.08$. With decreasing $F_p := \frac{p}{p - 1 + p^{-1/2}}$, $A\prod_{p \nmid D_0}(1 + \frac{p^{-1/2}}{p-1}) = C_*(1/2)\prod_{p \mid D_0} F_p$ is bounded for $\omega(D_0) \le 6, 7, 8$ by $5.88, 6.14, 6.40$ respectively.
+
+\emph{Case~(A1): $2.2 R \le h \le B_1 = e^{16}$.} Here $H > 24.07 > 6$, $D_0 \le 2 B_1 < P_9$ ($\omega(D_0) \le 8$), and $A G_{D_0}(H) > 20.251 + u - \log h \ge 4.251 + u > 2$, so $h^{-1/2}/(20.251 + u - \log h)$ strictly decreases in $h$. If $\omega(D_0) = 8$, $h \ge P_8/2 = 4849845$ gives numerator $\le 6.40\sqrt{R/4849845} < 1.30 < 5.95$ and denominator $> 4.85 + u$ (ratio $< 0.27$). If $\omega(D_0) \le 7$, $h = 2.2 R$ gives numerator $\le 6.14/\sqrt{2.2} < 4.14 < 5.95$ and denominator $> 7.25 + u$ (ratio $< 0.572 < 0.6083$).
+
+\emph{Case~(A2): $R \le h < 2.2 R$.} Here $D_0 < 880000 < P_8$ ($\omega(D_0) \le 7$) and $H > 486.1$. Writing $\cE_{D_0}(h) := \frac{0.60 A \cdot 2^{\omega(D_0)}}{Q}h$ and $\cD(h) := 19.181 + u - \log h + 0.577 + c_{D_0} - \cE_{D_0}(h)$, $h^{-1/2}/\cD(h)$ decreases whenever $\cD(h) > 2(1 + \cE_{D_0}(h))$.
+\begin{itemize}
+\item For $\omega(D_0) \le 6$: $\cE_{D_0}(2.2 R) < 0.413$ and $\cD(2.2 R) > 7.04 > 2.83 = 2(1 + 0.413)$, so the maximum occurs at $h = R$ (denominator $\ge 7.36 + u + c_{D_0}$). Because $F_s/F_p > 1 + (c_s - c_p)/7.0$ for all adjacent primes in $(3, 5, 7, 11, 13, 17, 19, 23, 29)$, $F_{13}/F_{31} > 1.03083 > 1.03054 > 1 + c_{13}/7.0$, and $(F_s - 1)/c_s > 0.275 > 1/7.0$ for $3 \le s \le 13$ (so filling missing prime slots $\le 13$ increases the bound), the ratio peaks at $D_0 = 30030$ ($c_{30030} > 2.422$), yielding $\le \frac{5.88}{9.782 + u} < C_{1/2}(z)$.
+\item For $\omega(D_0) = 7$: since $2 \cdot 3 \cdot 5 \cdot 7 \cdot 13 \cdot 17 \cdot 19 = 881790 > 880000$, there are \emph{exactly five} admissible radicals $< 880000$, all of the form $2310 p_6 p_7$ (Table~\ref{tab:omega7}, where the strict minimum $c_{870870} \in [2.542927, 2.542928]$ gives $c_{D_0} > 2.5429 > 2.54$). For every candidate, $\cE_{D_0}(2.2 R) < 0.876$, so $\cD(2.2 R) > 8.43 > 3.76 > 2(1 + \cE_{D_0}(2.2 R))$, enforcing monotonicity down to $h_{\min} = D_0/2$, where every numerator is $\le 5.4291 < 5.95$ and every $u = 0$ ratio is $\le 0.5776 < 0.6083$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive check of all five admissible radicals with $\omega(D_0) = 7$ and $D_0 < 880000$ in Case~(A2) of Proposition~\ref{prop:C_half} (upper bounds rounded upward, lower bounds downward).}
+\label{tab:omega7}
+{\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rlrrrrrr@{}}
+\toprule
+$\rad(D_0)$ & Primes & $c_{D_0}$ & $A$ & $h_{\min}$ & Num & Den ($u=0$) & Ratio \\
+\midrule
+$510510$ & $2,3,5,7,11,13,17$ & $2.5997$ & $5.5395$ & $255255$ & $5.4291$ & $9.3999$ & $0.5776$ \\
+$570570$ & $2,3,5,7,11,13,19$ & $2.5862$ & $5.5033$ & $285285$ & $5.1140$ & $9.2192$ & $0.5548$ \\
+$690690$ & $2,3,5,7,11,13,23$ & $2.5651$ & $5.4506$ & $345345$ & $4.6185$ & $8.8949$ & $0.5193$ \\
+$746130$ & $2,3,5,7,11,17,19$ & $2.5495$ & $5.3975$ & $373065$ & $4.4204$ & $8.7550$ & $0.5049$ \\
+$870870$ & $2,3,5,7,11,13,29$ & $2.5429$ & $5.3998$ & $435435$ & $4.0863$ & $8.4725$ & $0.4823$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{Case~(B): $D_0/2 \le h \le R$ ($y \ge 1$, $H > 1069.4$, $\omega(D_0) \le 6$).} Put $d := \gcd(D_0, 210) \in \{2, 6, 10, 14, 30, 42, 70, 210\}$, $d_{\odd} = d/2$, $\delta_d = \varphi(d)/d$, $E_d = 2^{\omega(d) - 1}$, $K = 4 E_d$, and let $j$ be the least prime not dividing $d$. Expanding $\frac{m}{\varphi(m)} = \sum_{k \mid m}\frac{\mu^2(k)}{\varphi(k)}$ and relaxing $(m, D_0) = 1$ to $(m, d) = 1$ bounds the numerator by $\sum_{(k,d)=1}\frac{\mu^2(k)}{k\varphi(k)} T_d(y/k)$ with $T_d(v) := v^{1/2}\sum_{n > v,\, (n,d)=1} n^{-3/2}$. Set $W_d := 2.62\prod_{p \mid d}(1 - p^{-3/2})$. For $v < 1$ (which can occur when $k > 1$), $T_d(v) \le W_d$ holds directly. For $v \ge 1$: on $[1, j)$, $T_d(v) \le j^{1/2}(W_d - 1)$; on $[j, K)$, $T_d(v) \le K^{1/2}(W_d - 1 - j^{-3/2})$; and on $v \ge K = 4 E_d$, inclusion--exclusion over $a \mid d_{\odd}$ gives $\#\{n \in (v, t] : (n, d) = 1\} \le \delta_d(t - v) + E_d$, whence Stieltjes integration by parts gives $T_d(v) \le 2\delta_d + E_d/v \le 2\delta_d + \frac14$. Let $U_d$ be the maximum of these three bounds on $v \ge 1$. In every class $U_d \le W_d$, so the $k = 1$ term ($y \ge 1$) is bounded by $U_d$ and the $k > 1$ terms by $(P_d - 1)W_d$, yielding $A_* (U_d + (P_d - 1)W_d)$, where $A_* = D_*/\varphi(D_*)$ is maximized at $D_* \le 400000$ ($d$ times consecutive primes $\ge 11$). Bounding $A G_{D_0}(H) \ge \max(8.04, 7.36 + c_d) + u$ gives Table~\ref{tab:caseB_half}; every class has numerator $< 5.95$ and $u = 0$ ratio $< 0.6083$, proving \eqref{eq:C1}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{All eight coprimality classes $d = \gcd(D_0, 210)$ in Case~(B) of Proposition~\ref{prop:C_half} ($\sigma = 1/2$; upper bounds rounded upward, lower bounds downward).}
+\label{tab:caseB_half}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrrrrrrrrr@{}}
+\toprule
+$d$ & $j$ & $K$ & $D_*$ & $A_*$ & $W_d$ & $U_d$ & $P_d - 1$ & Num & Den ($u=0$) & Ratio \\
+\midrule
+$2$ & $3$ & $4$ & $92378$ & $2.6731$ & $1.6937$ & $1.2500$ & $0.3046$ & $4.7200$ & $8.0531$ & $0.5862$ \\
+$6$ & $5$ & $8$ & $277134$ & $4.0096$ & $1.3678$ & $0.9167$ & $0.1183$ & $4.3235$ & $8.6025$ & $0.5026$ \\
+$10$ & $3$ & $8$ & $24310$ & $3.1655$ & $1.5423$ & $1.0500$ & $0.2425$ & $4.5071$ & $8.4555$ & $0.5331$ \\
+$14$ & $3$ & $8$ & $34034$ & $2.9544$ & $1.6023$ & $1.1592$ & $0.2743$ & $4.7223$ & $8.3775$ & $0.5637$ \\
+$30$ & $7$ & $16$ & $72930$ & $4.7481$ & $1.2455$ & $0.7834$ & $0.0650$ & $4.1034$ & $9.0048$ & $0.4557$ \\
+$42$ & $5$ & $16$ & $102102$ & $4.4316$ & $1.2940$ & $0.8215$ & $0.0923$ & $4.1688$ & $8.9268$ & $0.4670$ \\
+$70$ & $3$ & $16$ & $170170$ & $3.6930$ & $1.4590$ & $1.0660$ & $0.2136$ & $5.0869$ & $8.7798$ & $0.5794$ \\
+$210$ & $11$ & $32$ & $30030$ & $5.2136$ & $1.1783$ & $0.8529$ & $0.0403$ & $4.6927$ & $9.3291$ & $0.5031$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{proposition}[Weighted energy ratio $C_{2/5}(z')$ for Regime~II]\label{prop:C_twofifths}
+Let $z' \in [1, \infty)$, $B = B_0(z') = e^{17.0 z'}$, $y = R/h$, and $H = Q/h$. For every even $D_0 \ge 2$ and $h \in [D_0/2, B_0(z')]$,
+\begin{equation}\label{eq:C2}
+  \cR_{2/5}(D_0, h, z')
+  := \frac{y^{2/5}}{G_{D_0}(H)}
+     \sum_{\substack{R/h < m \le B_0(z')/h \\ (m, D_0) = 1}} \frac{\mu^2(m)}{\varphi(m)\,m^{2/5}}
+  \le \frac{0.385}{z'}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Here $\log Q > 27.606 z' - 1.733$.
+
+\emph{Euler products:} Midpoint convexity gives $\zeta(7/5) \le \sum_{n=1}^{10} n^{-7/5} + 10.5^{-2/5}/0.4 < 3.1058 < 3.11$. Evaluating the Euler correction $\prod_p\bigl(1 + \frac{p^{-2/5}(1 - p^{-2/5})}{p(p-1)}\bigr)$ through $47$ with tail $\le \exp(\frac{48}{47}\cdot\frac{47^{-7/5}}{1.4}) < e^{0.00333}$ gives
+\[
+  C_*(2/5) := \prod_p \left(1 + \frac{p^{-2/5}}{p - 1}\right) \le 3.61988 < 3.620 < 3.64.
+\]
+With decreasing $F_p := \frac{p}{p - 1 + p^{-2/5}}$, substituting $C_*(2/5) < 3.620$ bounds $C_*(2/5)\prod_{p \mid D_0} F_p$ for $\omega(D_0) \le 6, 7, 8$ by $6.236, 6.495, 6.741$ respectively.
+
+\emph{Case~(A): $R \le h \le e^{17.0}$.} Here $D_0 \le 2 e^{17.0} < P_9$ ($\omega(D_0) \le 8, A < 5.85$) and $H \ge e^{27.606 - 1.733 - 17.0} > 7130$, so the harmonic error in \eqref{eq:denom_bounds} is $< 0.132$. Since $\log h \ge \log R > 12.206 > 2.764 \ge c_{D_0}$ and $1.296 z' - 1.288 > 0$, we obtain $A G_{D_0}(H) \ge z'(26.31 - \log h + c_{D_0})$ for all $z' \ge 1$. Since $26.31 - 17.0 + \log 2 > 10.0 > 2.5 = 1/0.4$, $(R/h)^{2/5}/(26.31 - \log h + c_{D_0})$ strictly decreases on $[R, e^{17.0}]$:
+\begin{itemize}
+\item $\omega(D_0) \le 6$ on $[R, e^{17.0}]$: at $h = R$ (denominator $\ge 14.10 + c_{D_0}$), neighbor replacements $F_s/F_p > 1 + (c_s - c_p)/14.0$, $F_{13}/F_{31} > 1 + c_{13}/14.0$, and filling slots $\le 13$ maximize at $D_0 = 30030$ ($c_{30030} > 2.4226$), giving $z'\cR_{2/5} \le \frac{6.236}{14.10 + 2.4226} < 0.3775 < 0.385$.
+\item $\omega(D_0) = 7$ on $[255255, 2.2 R]$: Table~\ref{tab:omega7} gives $c_{D_0} \ge c_{870870} > 2.5429$; at $h = 255255 = 1.276275 R$, $z'\cR_{2/5} \le \frac{6.495}{(1.276275)^{2/5}(26.31 - \log 255255 + 2.5429)} < 0.3592 < 0.385$.
+\item Any $\omega(D_0) \le 8$ on $[2.2 R, e^{17.0}]$: using $c_{D_0} \ge \log 2 > 0.6931$ at $h = 2.2 R$ gives $z'\cR_{2/5} \le \frac{6.741}{(2.2)^{2/5}(26.31 - \log 440000 + 0.6931)} < 0.3511 < 0.385$.
+\end{itemize}
+
+\emph{Case~(B): $D_0/2 \le h \le R$ ($y \ge 1$, $H > 8.6 \cdot 10^5$, $\omega(D_0) \le 6$).} The harmonic error is $< 0.0003$, giving $A G_{D_0}(H) \ge 27.606 z' - 13.363 + c_d > z'(14.10 + c_d)$ for all $z' \ge 1$. Let $1 < m_1 < m_2 < m_3$ be the first three integers $> 1$ coprime to $d$, $W_d := 3.11\prod_{p \mid d}(1 - p^{-7/5})$, and let $B_d := \sup_{t \ge 0}(N_d(t) - \delta_d t) - \inf_{t \ge 0}(N_d(t) - \delta_d t)$ be the exact periodic oscillation of $N_d(t) - \delta_d t$ (computed over one period $0 \le n \le d$). By Stieltjes integration by parts, $T_d(v) := v^{2/5}\sum_{n > v,\, (n,d)=1} n^{-7/5} \le \frac{\delta_d}{0.4} + \frac{B_d}{v} \le \frac{\delta_d}{0.4} + \frac14$ for $v \ge 4 B_d$. Bounding $[1, m_1)$, $[m_1, m_2)$, and (for $d \in \{14, 70\}$ where $m_2 < 4 B_d \le m_3$) $[m_2, m_3)$ yields $U_d \le W_d$ and Table~\ref{tab:caseB_twofifths}; all eight classes satisfy $z'\cR_{2/5} < 0.378 < 0.385$.
+
+\begin{table}[ht]
+\centering
+\caption{All eight coprimality classes $d = \gcd(D_0, 210)$ in Case~(B) of Proposition~\ref{prop:C_twofifths} ($\sigma = 2/5$; upper bounds rounded upward, lower bounds downward).}
+\label{tab:caseB_twofifths}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rlrrrrrrrrr@{}}
+\toprule
+$d$ & $m_1, m_2, m_3$ & $D_*$ & $A_*$ & $B_d$ & $W_d$ & $U_d$ & $P_d$ & Num & Den & $z'\cR_{2/5}$ \\
+\midrule
+$2$ & $3, 5, 7$ & $92378$ & $2.6731$ & $1$ & $1.9316$ & $1.5000$ & $1.3046$ & $5.5819$ & $14.7931$ & $0.3774$ \\
+$6$ & $5, 7, 11$ & $277134$ & $4.0096$ & $4/3$ & $1.5167$ & $1.0834$ & $1.1183$ & $5.0623$ & $15.3425$ & $0.3300$ \\
+$10$ & $3, 7, 9$ & $24310$ & $3.1655$ & $8/5$ & $1.7287$ & $1.2500$ & $1.2425$ & $5.2832$ & $15.1955$ & $0.3477$ \\
+$14$ & $3, 5, 9$ & $34034$ & $2.9544$ & $12/7$ & $1.8049$ & $1.3215$ & $1.2743$ & $5.3661$ & $15.1175$ & $0.3550$ \\
+$30$ & $7, 11, 13$ & $72930$ & $4.7481$ & $28/15$ & $1.3574$ & $0.9167$ & $1.0650$ & $4.7709$ & $15.7448$ & $0.3031$ \\
+$42$ & $5, 11, 13$ & $102102$ & $4.4316$ & $16/7$ & $1.4173$ & $0.9643$ & $1.0923$ & $4.8522$ & $15.6668$ & $0.3098$ \\
+$70$ & $3, 9, 11$ & $170170$ & $3.6930$ & $88/35$ & $1.6153$ & $1.1072$ & $1.2136$ & $5.3624$ & $15.5198$ & $0.3456$ \\
+$210$ & $11, 13, 17$ & $30030$ & $5.2136$ & $106/35$ & $1.2684$ & $0.8215$ & $1.0403$ & $4.5482$ & $16.0691$ & $0.2831$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{Unbounded tail $e^{17.0} < h \le e^{17.0 z'}$:} Put $h = e^{17.0 u}$ ($1 < u \le z'$). Then $H = Q/h \ge e^{10.606 z' - 1.733} > 7130 > 6$, so \eqref{eq:denom_bounds} gives $A G_{D_0}(H) \ge G(H) \ge 10.606 z' - 0.663 > 9.31 z'$. Since $D_0 \le 2h$, Lemma~\ref{lem:gain} gives $A \le 5.6 + 0.15\log(2h/R) < 3.8731 + 2.55 u$. Therefore $A (R/h)^{2/5} < R^{2/5}(3.8731 + 2.55 u) e^{-6.8 u}$. Because $u \mapsto (3.8731 + 2.55 u)e^{-6.8 u}$ strictly decreases on $u \ge 1$, its maximum on $u \ge 1$ occurs at $u = 1$ (where $3.8731 + 2.55 < 6.43$), giving uniformly for all $z' \ge 1$:
+\[
+  z'\cR_{2/5} \le \frac{3.64 \cdot 6.43}{9.31}\left(\frac{R}{e^{17.0}}\right)^{2/5} = 0.369464\ldots < 0.385.
+\]
+This completes the proof of \eqref{eq:C2}.
+\end{proof}
+
+\begin{theorem}[Uniform positive ternary integral above $D = 4 \cdot 10^{18}$]\label{thm:minor_total}
+For every prime $N > D = 4 \cdot 10^{18}$,
+\begin{equation}\label{eq:31}
+  \Re\int_{\TT} P_w(\alpha)^2 P_v(\alpha) e(-N\alpha)\,d\alpha > 0.076\,E x^2.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:net_major} (\eqref{eq:17}) and Proposition~\ref{prop:restoration} (\eqref{eq:18}), it suffices to prove that
+\[
+  \frac{1}{E x^2}\left(\int_{\cM_{\midarc}} U_{\midarc}|Z|^2\,d\alpha + \int_{\fm} |Z|^2 |P_v|\,d\alpha\right) + 0.015 < 2.025
+\]
+in both Regimes~I and~II.
+
+\smallskip
+\noindent\emph{Regime~I ($1 \le z \le 1.32$).}
+Partition $[1, 1.32]$ into $64$ subintervals $[z_i, z_{i+1}]$ of width $0.005$. On each cell, $B_{\env}(z)$, $\sqrt{z}e^{-6.40(z-1)}$, and $z C_{1/2}(z)$ strictly decrease while $z$, $A_{\env}(z)$, and $J_{\env}(z)$ strictly increase, and $\Delta_{\env}(z) \le \sqrt{A_{\env}(z_{i+1}) + B_{\env}(z_{i+1})} - \sqrt{B_{\env}(z_{i+1})}$. Outward-interval evaluation across all $64$ cells (verified in \texttt{verify\_471.py} \cite{CompanionRepo}) confirms that $F_{\glob}(z) - (0.0070 + 0.0160 e^{-20.914(z-1)}) \ge 0.0148 > 0$ on every cell. Consequently, $U_{\midarc}(\alpha) \le F_{\glob}(z)\,x$ everywhere on $\cM_{\midarc}$, so $\int_{\cM_{\midarc}} U_{\midarc}|Z|^2\,d\alpha$ merges with $F_{\glob}(z)\,x \int_{\fm}|Z|^2\,d\alpha$ into $F_{\glob}(z)\,x \int_{\TT}|Z|^2\,d\alpha$ at zero extra cost. Combining \eqref{eq:15}, \eqref{eq:18}, \eqref{eq:26a}--\eqref{eq:26b}, \eqref{eq:27}, and \eqref{eq:C1}, the total cost in units of $E x^2$ is at most
+\begin{equation}\label{eq:28}
+  M_{\mathrm{I}}(z) := 21.02 z\,F_{\glob}(z)
+  + 21.02 z\,C_{1/2}(z)\bigl(\Delta_{\env}(z) + 0.0024\sqrt{z} + 0.0045\bigr) + 0.015.
+\end{equation}
+Outward-interval evaluation across all $64$ cells (with worst cell $[1.000, 1.005]$) establishes
+\begin{equation}\label{eq:29}
+  M_{\mathrm{I}}(z) \le 2.00239 < 2.025 \qquad (1 \le z \le 1.32).
+\end{equation}
+(Pointwise diagnostic values: $M_{\mathrm{I}}(1.00) < 1.9816$, $M_{\mathrm{I}}(1.15) < 1.8279$, $M_{\mathrm{I}}(1.32) < 1.9379$.)
+
+\smallskip
+\noindent\emph{Regime~II ($L \ge 55.212$, $z' = L/55.212 \in [1, \infty)$).}
+Since $20.914(z - 1) = (L - 41.828)/2 \ge 6.692$, we have $U_{\midarc}(\alpha) \le (0.0070 + 0.0160 e^{-6.692})x < 0.0071 x$ everywhere on $\cM_{\midarc}$. Applying Lemma~\ref{lem:arc_energy} (\eqref{eq:11b}) to $Z$ with $A = 2R = 400000$, $Q_{\aux} = \sqrt{x/8}$, and $\lambda = 4/x$ (satisfying $2\lambda Q_{\aux}^2 = 1$, $\lambda Q_{\aux}(2Q) + (2/x)(2Q)^2 = \frac34 \le 1$, and $\cM(R) \subseteq \cA(2R)$) gives
+\[
+  \int_{\cM(R)}|Z|^2\,d\alpha \le \frac{14.38 \cdot 27.75 z'}{27.606 z' - 12.869}\,E x < 27.08\,E x < 28\,E x,
+\]
+so $\int_{\cM_{\midarc}} U_{\midarc}|Z|^2 < 0.0071 \cdot 28 E x^2 < 0.199 E x^2$. Combining \eqref{eq:15} ($\int |Z|^2 \le 27.75 z' E x$), \eqref{eq:18} ($0.015$), \eqref{eq:26c}--\eqref{eq:26d}, \eqref{eq:27}, \eqref{eq:C2} ($C_{2/5}(z') \le 0.385/z'$), and $z' e^{-6(z'-1)} \le 1$ for all $z' \ge 1$ gives uniformly on $[1, \infty)$:
+\begin{equation}\label{eq:30}
+  M_{\mathrm{II}}(z') \le \bigl(0.111 \cdot 0.385 + 0.014\,z' e^{-6(z' - 1)}\bigr)\cdot 27.75 + 0.199 + 0.015
+  \le 1.7884 < 2.025.
+\end{equation}
+(Even under the conservative near cap $0.122$ in \eqref{eq:26c}, $M_{\mathrm{II}}(z') \le 1.90592 < 2.025$.)
+
+Because Regimes~I and~II overlap on $[55.212, 55.21296]$, \eqref{eq:17}, \eqref{eq:29}, and \eqref{eq:30} yield $(2.101 - 2.025)E x^2 = 0.076 E x^2$ for every prime $N > D$, proving \eqref{eq:31}.
+\end{proof}
+
+\section{Exclusions, Repetitions, and Proof of Theorem~\ref{thm:main}}\label{sec:conclusion}
+
+By orthogonality of $e(n\alpha)$ on $\TT$,
+\[
+  \sum_{\substack{p + q + s = N \\ p, q, s\text{ prime}}}
+  (\log p)(\log q)(\log s)\,w(p/x)w(q/x)v(s/x)
+  = \int_{\TT} P_w(\alpha)^2 P_v(\alpha) e(-N\alpha)\,d\alpha,
+\]
+where the left-hand side is a sum of nonnegative terms over ordered prime triples $(p, q, s)$ with $p + q + s = N$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(i) was established in Proposition~\ref{prop:base}(i). For part~(ii), we prove $p \in Q_p$ for every prime $p \notin \{2, 13, 17\}$ by strong induction on $p$.
+
+For $p \le D = 4 \cdot 10^{18}$, $p \in Q_p$ holds by Proposition~\ref{prop:base}(ii). Now let $N > D$ be prime, and assume inductively that every prime $p < N$ outside $\{2, 13, 17\}$ lies in $Q_p$.
+\begin{enumerate}
+\item \emph{Forbidden primes $\{2, 13, 17\}$:} Every prime $p$ with $w(p/x) > 0$ satisfies $p \ge 0.01 x > 1.46 \cdot 10^{16} > 17$, and every prime $s$ with $v(s/x) > 0$ satisfies $s \ge 0.25 x > 3.66 \cdot 10^{17} > 17$. Hence every triple containing $2$, $13$, or $17$ contributes weight identically $0$.
+\item \emph{Repeated-prime triples ($p = q$, $p = s$, or $q = s$):} Fixing the repeated prime determines the third prime uniquely, giving at most $N$ triples in each of the three cases. Each summand is at most $(\log N)^3\|w\|_\infty^2\|v\|_\infty < 2.32(\log N)^3$, so all repeated triples together contribute at most $6.96 N(\log N)^3$. Using $N/x = 437/160 < 2.74$, $E > 0.7080$, and the decrease of $(\log N)^3/x$ for $N > D$,
+\[
+  \frac{6.96 N(\log N)^3}{E x^2}
+  < \frac{6.96 \cdot 2.74}{0.7080}\cdot\frac{43^3}{1.46 \cdot 10^{18}} < 10^{-11} < 0.003.
+\]
+\end{enumerate}
+Subtracting the repeated-prime contribution from Theorem~\ref{thm:minor_total} (\eqref{eq:31}) yields the usable ordered prime-triple weight
+\begin{equation}\label{eq:32}
+\begin{aligned}
+  &\sum_{\substack{p + q + s = N \\ p, q, s\text{ distinct primes} \\ p, q, s \notin \{2, 13, 17\}}}
+  (\log p)(\log q)(\log s)\,w(p/x)w(q/x)v(s/x) \\
+  &\qquad > (0.076 - 0.003)\,E x^2 = 0.073\,E x^2 > 0.051\,x^2 > 0.
+\end{aligned}
+\end{equation}
+Consequently, there exist pairwise distinct primes $a, b, c \notin \{2, 13, 17\}$ with $a + b + c = N$. Since $a, b, c > 0$, each satisfies $a, b, c \le N - 1$. By the induction hypothesis and nesting of stages, $a \in Q_a \subseteq Q_{N-1}$, $b \in Q_b \subseteq Q_{N-1}$, and $c \in Q_c \subseteq Q_{N-1}$, whence $N = a + b + c \in \operatorname{step}(Q_{N-1}) = Q_N$. This completes the induction and proves Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{ErdosProblems471}
+T.~Bloom (ed.), \emph{Erd\H{o}s Problems}, Problem~\#471, \url{https://www.erdosproblems.com/471} (recording the existential solution of Mrazovi\'c--Kova\v{c} and N.~Alon, and the January~2026 discussion of S.~Adenwalla and V.~Kova\v{c} on explicit cutoffs for the fixed seed $\{3, 5, 7, 11\}$).
+
+\bibitem{ErdosGraham1980}
+P.~Erd\H{o}s and R.~L.~Graham, \emph{Old and New Problems and Results in Combinatorial Number Theory}, Monographies de L'Enseignement Math\'ematique, vol.~28, Universit\'e de Gen\`eve, Geneva, 1980, p.~94.
+
+\bibitem{FormalConjectures}
+Google DeepMind, \emph{Formal Conjectures}, \url{https://github.com/google-deepmind/formal-conjectures}, file \texttt{FormalConjectures/}\allowbreak\texttt{ErdosProblems/}\allowbreak\texttt{471.lean} (\texttt{Erdos471.}\allowbreak\texttt{erdos\_471.}\allowbreak\texttt{variants.}\allowbreak\texttt{ulam\_seed}).
+
+\bibitem{CompanionRepo}
+N.~F.~Martini, Companion pure-integer outward-interval arithmetic verification script (\texttt{verify\_471.py}) and Lean~4 formalization of the finite base and reduction for Erd\H{o}s Problem~\#471 (Ulam's fixed seed), \url{https://github.com/rolottr/erdos-471-ulam-seed}.
+
+\bibitem{MontgomeryVaughan1973}
+H.~L.~Montgomery and R.~C.~Vaughan, The large sieve, \emph{Mathematika} \textbf{20} (1973), 119--134.
+
+\bibitem{OliveiraHerzogPardi2014}
+T.~Oliveira e Silva, S.~Herzog, and S.~Pardi, Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4 \cdot 10^{18}$, \emph{Math. Comp.} \textbf{83} (2014), 2033--2060.
+
+\bibitem{Platt2016}
+D.~J.~Platt, Numerical computations concerning the GRH, \emph{Math. Comp.} \textbf{85} (2016), 3009--3027, preprint arXiv:1305.3087.
+
+\bibitem{PlattTrudgian2021}
+D.~J.~Platt and T.~S.~Trudgian, The Riemann hypothesis is true up to $3 \cdot 10^{12}$, \emph{Bull. Lond. Math. Soc.} \textbf{53} (2021), 792--797; arXiv:2004.09765.
+
+\bibitem{Ramare1995}
+O.~Ramar\'e, On \v{S}nirel'man's constant, \emph{Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4)} \textbf{22} (1995), 645--706.
+
+\end{thebibliography}
+
+\end{document}

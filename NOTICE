@@ -1,0 +1,20 @@
+Erdős Problem #471 — Ulam's Seed Base Coverage, CRT Reduction, and Conditional Closure
+Copyright 2026 Nicolas Fernando Martini
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party notice:
+
+`Erdos471/Defs.lean` and `Challenge.lean` replicate the definitions `Erdos471.step` and
+`Erdos471.stage` verbatim, and `Erdos471/UlamSeed.lean`, `Challenge.lean`, and `Solution.lean`
+state `Erdos471.erdos_471_ulam_seed_conditional` against the exact target proposition
+`∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card` matching
+`Erdos471.erdos_471.variants.ulam_seed` in google-deepmind/formal-conjectures:
+  https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean
+  (file digest checked 21 December 2026)
+  Original file SHA-256: 652b656f511e83b1793613324ce79addbc4f9c017609a00ecffed3bd8b12b964
+  Copyright 2026 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+This repository uses only standard Lean 4 and Mathlib primitives (`Finset`, `Nat.Prime`,
+`Nat.Coprime`, `Even`) and does not import `FormalConjecturesUtil`.

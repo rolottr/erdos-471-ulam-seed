@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos471.stage_one_exact",
+    "Erdos471.excluded_primes",
+    "Erdos471.stage_monotone",
+    "Erdos471.mem_stage_of_distinct_prime_sum",
+    "Erdos471.base_40000_complete",
+    "Erdos471.unit_classes_663",
+    "Erdos471.crt_goldbach_reduction",
+    "Erdos471.erdos_471_ulam_seed_conditional"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
