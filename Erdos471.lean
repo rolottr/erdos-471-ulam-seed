@@ -6,6 +6,7 @@ public import Erdos471.Base40000
 public import Erdos471.UnitClasses663
 public import Erdos471.CRTReduction
 public import Erdos471.UlamSeed
+public import Erdos471.HelfgottBridge
 
 /-!
 # Erdős Problem #471 — Ulam's Seed Formalization

@@ -1,10 +1,9 @@
 """First-principles, pure-integer, -O-safe outward-interval verifier for Erdos #471 (Ulam seed).
 
-Verifies the finite combinatorial base through 40000 and the explicit finite arithmetic and
-outward-interval inequalities of the direct-base ternary proof above D = 4 * 10^18 using pure
-Python 3 integer outward-interval arithmetic (stdlib only, zero floats, zero true divisions,
-zero assert statements, strictly `python3 -O`-safe). Analytic derivations and the five cited
-external theorems are documented separately in `proof.md` and `dependencies.md`.
+Checks the combinatorial base through 40000 and selected arithmetic bounds in
+paper/main.tex, including both printed Case B tables (read from that file).
+Uses standard-library integer intervals and exact rationals. The analytic
+arguments and the cited theorems are separate inputs.
 
   1. First-principles transcendental constants: Machin `pi`, rational `atan`, Euler-Mascheroni `gamma`.
   2. Direct seed and greedy distinct-triple base through 40000 (Sieve of Eratosthenes cross-checked
@@ -18,10 +17,10 @@ external theorems are documented separately in `proof.md` and `dependencies.md`.
   5. Exact Rodrigues `L^1`/`L^2`/`L^infty` interpolation bounds for `b_{0.12,16}` and `b_{0.30,24}`,
      second-derivative `L^1` norms (`10480`, `11280`, `347`, `210`), and Van der Corput constants (`29`, `48`).
   6. Critical-line zero-count slope (`2*atan(20/3) > 2.8438`), Platt-Trudgian dyadic prime mass,
-     Platt Theorem 7.1 conductor heights through `400000`, uniform proper prime powers (`2.24*sqrt(x)`),
+     Parity-independent conductor heights through `400000`, uniform proper prime powers (`2.24*sqrt(x)`),
      sharp `q = 1` bounds (`|P_w - x*w_hat| < 10^-6*x`, `|P_v(0) - x| < 2e-7*x`), continuous Stieltjes
-     low/high/trivial/residual-IBP zero budgets, and monotonicity of `c_v(q)` on `(126000, 400000]`.
-  7. Full-circle `P_w` energy at height `T = 10^8`, exact 7069-pair finite-max verification of the
+     low/high/trivial/residual-IBP zero budgets, and 28 exact high-zero cells.
+  7. Full-circle `P_w` energy at height `T = 10^8`, exact 7069-pair sample of the
      arc-energy inequality and multiplicative sandwich, major-arc replacement (`< 0.027`), `1/E`-normalized
      Fourier tail debit at `|delta| > 16`, mid-arc `H`-cost (`< 0.018`), net main term (`> 2.101`),
      and dyadic restoration (`5.808 + 0.104j`, exact sum `722512/1000 = 722.512`, cost `< 0.015`).
@@ -37,17 +36,20 @@ external theorems are documented separately in `proof.md` and `dependencies.md`.
      all 5 `omega(D) = 7` candidates and Case B with `K = 4 * 2^{omega(d) - 1}`) and `C_{2/5}(z')`
      (with `C_*(2/5) < 3.620 < 3.64`, directed `U_d <= W_d`, exact periodic discrepancy `B_d` on all
      8 classes `d | 210`, and exact `e^17` tail `0.369464 < 0.385`).
- 11. Unconditional uniform Regime II for ALL `L >= 55.212` to infinity: derived Near Type I (21b)
+ 11. Numerical bounds for Regime II for ALL `L >= 55.212` to infinity: derived Near Type I (21b)
      and Far Type I (21c) bounds, parameter-driven nonvacuous `h >= 1` decay checks, exact overlap
      exponent `6.692` at `L = 55.212`, Near Bilinear (`<= 0.109`), combined Near (`<= 0.111 < 0.122`),
      Far (`<= 0.01335 < 0.014`), and global `M_II <= 1.7884 < 2.025` (`<= 1.90592` under `0.122`).
  12. Final usable ternary weight margin (`> 0.073 * E * x^2 > 0.051 * x^2`).
-     Default mode (`python3 -O test.py`) executes all clean finite checks and ends `FINITE_ONLY`.
-     Self-test mode (`python3 -O test.py --self-test`) runs clean calibration before and after all
-     genuine mutation controls on live mathematical paths and ends `PLANTS_CAUGHT`.
+ 13. BMOR progression endpoints and Helfgott weighted and counting margins.
+     python3 -O scripts/verify_471.py ends with FINITE_ONLY.
+     Add --self-test for calibrated mutation tests ending with PLANTS_CAUGHT.
 """
 
 import sys
+from fractions import Fraction as F
+from math import comb, factorial
+from pathlib import Path
 from dataclasses import dataclass
 
 S = 10**12
@@ -790,6 +792,8 @@ def verify_singular_series_extraction(q_max=1000, n_ref=40009, extraction_sign=1
                 ss_hi += coeff * (S // q_phi3)
     if q_max >= 1000:
         need(ss_lo * 10000 > 23005 * S, ("singular_series", ss_lo))
+    if q_max == 1000:
+        need(ss_hi * 1000 < 2301 * S, ("singular_series_upper", ss_hi))
     iv_check((ss_lo, ss_hi), "singular_series_iv")
     return (ss_lo, ss_hi)
 
@@ -1114,8 +1118,8 @@ def verify_rodrigues_and_vdc(
 
 
 # ---------------------------------------------------------------------------
-# 6. Zero-count slope 2*atan(20/3), Platt-Trudgian, Platt Thm 7.1 heights,
-#    Stieltjes zero sums (7200 / 8600), Eq. (13) at T = 10^8, and Eq. (11)
+# 6. Zero-count slope 2*atan(20/3), Platt-Trudgian, parity-independent Platt heights,
+#    Stieltjes zero sums (7122 / 8457), Eq. (13) at T = 10^8, and Eq. (11)
 # ---------------------------------------------------------------------------
 
 def verify_atan_zero_count_bound(claimed_lower=None, pi_iv=None):
@@ -1142,9 +1146,9 @@ def verify_platt_heights_only(
     r_maj=R_MAJ,
     odd_num=99 * 10**6,
     even_lin=199,
-    even_const=74 * 10**6,
+    even_const=37 * 10**6,
 ):
-    """Verify Platt Theorem 7.1 strict interiority for every primitive conductor d <= 2*r_maj."""
+    """Verify the smaller Platt height's strict interiority for every primitive conductor d <= 2*r_maj."""
     two_r = 2 * r_maj
     for d in range(1, two_r + 1):
         if d % 2 == 1:
@@ -1154,13 +1158,13 @@ def verify_platt_heights_only(
                 t_2d_scaled = max(odd_num, even_lin * 2 * d + even_const)
                 need(t_2d_scaled < 2 * platt_d, ("platt_odd_in_even", d, t_2d_scaled, 2 * platt_d))
         else:
-            platt_d = max(10**8, 200 * d + 75000000)
+            platt_d = max(10**8, 200 * d + 37500000)
             t_d_scaled = max(odd_num, even_lin * d + even_const)
             need(t_d_scaled < platt_d, ("platt_even_q", d, t_d_scaled, platt_d))
 
-    need(even_lin * two_r + even_const >= 384 * two_r, "T_min_even")
+    need(even_lin * two_r + even_const >= 583 * two_r // 2, "T_min_even")
     need(odd_num >= 495 * r_maj, "T_min_odd")
-    return {"T_min_even": 384, "T_min_odd": 495}
+    return {"T_min_even": F(583, 2), "T_min_odd": 495}
 
 
 def verify_eq13_pw_energy(scale, rodrigues, t_height=10**8):
@@ -1201,14 +1205,14 @@ def verify_eq13_pw_energy(scale, rodrigues, t_height=10**8):
     need(tot_err[1] * 1000 < 1 * S, ("eq13_total_err_0001", t_height, tot_err))
     if t_height == 10**8:
         need(
-            low_err[1] * 10**7 < 22 * S and high_err[1] * 10**10 < 15 * S,
+            low_err[1] * 10**8 < 213 * S and high_err[1] * 10**11 < 143 * S,
             ("eq13_components_1e8", low_err, high_err),
         )
     return {"low_err": low_err, "high_err": high_err, "tot_err": tot_err}
 
 
 def verify_arc_energy_eq11_finite_max():
-    """Verify exact multiplicative sandwich (12) and finite-max inequality (11a) <= (11b) over d*n <= 1000."""
+    """Test (12) by set inclusion through dn=100 and (11a)-(11b) for A=1000, Q_1/A=10."""
     a_lim = 1000
     k_ratio = 10
     q_lim = a_lim * k_ratio
@@ -1276,7 +1280,7 @@ def verify_arc_energy_eq11_finite_max():
                 n = m // k_ratio
                 pair_count += 1
                 scaled_n = iv_mul(a_d_iv, (gd_n_lo[n], gd_n_hi[n]))
-                # Exact equality holds at d = 1, so compatibility overlap is the exact numeric test.
+                # Interval compatibility only. The proof of (12) is in the paper.
                 need(g_lo[n] <= scaled_n[1] and scaled_n[0] <= g_hi[d * n], ("eq12_numeric", d, n))
                 r_hi = up(gd_n_hi[n] * S, s_lo)
                 if r_hi > max_ratio_hi:
@@ -1294,9 +1298,9 @@ def verify_q1_bounds(scale, rodrigues, two_atan, pp_factor, pi_iv, x_sqrt_overri
     z20_1 = iv_div(iv_scale(iv_add(iv_log_int(33), iv_frac(46, 10)), 30), two_atan)
     need(z20_1[1] * 10 < 855 * S, ("q1_Z20_85_5", z20_1))
 
-    # Pure |gamma|^(-2) case of (S) on 20 < |gamma| <= T(1) = 99*10^6 (strictly inside Platt-Trudgian height):
+    # Pure |gamma|^(-2) Stieltjes tail (no jump) on 20 < |gamma| <= T(1) = 99*10^6 (strictly inside Platt-Trudgian height):
     sum_inv_g2_q1 = iv_div(iv_mul(iv_frac(106, 100), iv_add(iv_log_int(20), iv_frac(611, 100))), iv_int(20))
-    need(sum_inv_g2_q1[1] * 1000 < 483 * S, ("q1_sum_inv_g2_0483", sum_inv_g2_q1))
+    need(sum_inv_g2_q1[1] * 10**6 < 482604 * S, ("q1_sum_inv_g2_0483", sum_inv_g2_q1))
 
     # High zeros |gamma| > T(1) = 99*10^6 (k = 16 for w, k = 24 for v; both << 10^-75):
     t1_q1 = 99 * 10**6
@@ -1349,17 +1353,51 @@ def compute_net_main_lo(
     return {"tail16_ss_norm": tail16_ss_norm, "net_main_lo": net_main_lo}
 
 
+def verify_parity_cells(odd_num=99000000, even_lin=199, even_const=37000000,
+                        small_ppm=122, full_ppm=1330):
+    """Square before comparing. Fraction powers with negative exponent are exact."""
+    mass = sum(F(2 * (-1)**i * comb(24, i), 2*i+1) for i in range(25))
+
+    def norm_sq(k):
+        coefficients = [(2*i-k, (-1)**i * comb(24, i) * factorial(2*i) // factorial(2*i-k))
+                        for i in range(25) if 2*i >= k]
+        integral = sum(F(2*a*b, i+j+1) for i, a in coefficients for j, b in coefficients)
+        return integral * mass**(-2) * F(10, 3)**(2*k+1)
+
+    def moment(k):
+        return (F(2, k+1) * (1 - F(1, 2)**(k+1)))**2
+
+    terms = [comb(48, 2*j) * moment(2*j) * norm_sq(24-j) for j in range(25)]
+    common = F(40**2, 49) * (F(8, 5)**49 - 1)
+    small, full = F(small_ppm, 10**6), F(full_ppm, 10**6)
+    need(0 < small <= full, "parity_caps")
+    for i in range(28):
+        lo = 126000 + i * 10000
+        hi = min(lo + 10000, TWO_R)
+        height = max(F(odd_num, hi), even_lin + F(even_const, hi))
+        for delta, cap in ((F(2), small), (F(8*R_MAJ, lo), full)):
+            omega = F(44, 7) * delta
+            poly = sum(t * omega**(2*j) for j, t in enumerate(terms))
+            need(common * hi * height**(-46) * poly < cap**2, ("parity_cell", lo, cap))
+    need(hi == 400000, "parity_coverage")
+    need(F(1, 2304) + F(633*1268, 1210100000) + small + F(4, 10**6) + F(5, 10**14)
+         < F(14, 10000), "parity_small_budget")
+    need(F(48, 10000) + full + F(4, 10**6) + F(1, 10**12) < F(7, 1000),
+         "parity_full_budget")
+    return iv_frac(small_ppm, 10**6)[1], iv_frac(full_ppm, 10**6)[1]
+
+
 def verify_platt_trudgian_and_zero_sums(
     scale,
     rodrigues,
     r_maj=R_MAJ,
     odd_num=99 * 10**6,
     even_lin=199,
-    even_const=74 * 10**6,
+    even_const=37 * 10**6,
     pi_iv=None,
     gamma_iv=None,
 ):
-    """Verify (2e)-(2f), dyadic mass (4), Platt heights, Stieltjes zero sums (7200/8600), and section 4 budgets."""
+    """Verify (2e)-(2f), dyadic mass (4), Platt heights, Stieltjes zero sums (7122/8457), and section 4 budgets."""
     if pi_iv is None:
         pi_iv = iv_pi()
     if gamma_iv is None:
@@ -1447,7 +1485,7 @@ def verify_platt_trudgian_and_zero_sums(
     need(c_w_main[1] * 10000 < 44 * S, ("cw_main", c_w_main))
     need(c_v_main[1] * 10000 < 27 * S, ("cv_main", c_v_main))
     need(80 * 3200000 * (c_w_main[1] ** 16) * (10**29) < S**16, "high_zero_w_main_1e29")
-    need(84 * 3200000 * (c_v_main[1] ** 24) * (10**30) < S**24, "high_zero_v_main_1e30")
+    need(84 * 3200000 * (c_v_main[1] ** 24) * (10**53) < S**24, "high_zero_v_main_1e53")
     hi_zero_w_main_hi = up(80 * 3200000 * (c_w_main[1] ** 16), S**15)
     hi_zero_v_main_hi = up(84 * 3200000 * (c_v_main[1] ** 24), S**23)
 
@@ -1478,7 +1516,7 @@ def verify_platt_trudgian_and_zero_sums(
     iw_c2 = iv_mul(iv_mul(iv_int(2), iv_sqrt(iv_int(2))), rodrigues["d2_w_16"])
     need(iw_c2[1] < 29660 * S, ("Iw_c2", iw_c2))
     sum_w_low = stieltjes_low_sum(1000, z20_1k, iv_frac(180, 100), iv_int(29), iv_int(29660), 102)
-    need(sum_w_low[1] < 7200 * S, ("sum_Iw_stieltjes_7200", sum_w_low))
+    need(sum_w_low[1] < 7122 * S, ("sum_Iw_stieltjes_7122", sum_w_low))
     err_w_main = iv_add(
         iv_add(iv_div(iv_mul(sqrt_1k, sum_w_low), sx_iv), pp_err),
         iv_add(triv_err_1k, (0, hi_zero_w_main_hi)),
@@ -1489,7 +1527,7 @@ def verify_platt_trudgian_and_zero_sums(
     iv_c2 = iv_mul(u16_32, rodrigues["d2_v_16"])
     need(iv_c2[1] < 22900 * S, ("Iv_c2", iv_c2))
     sum_v_low = stieltjes_low_sum(1000, z20_1k, iv_int(2), iv_int(48), iv_int(22900), 62)
-    need(sum_v_low[1] < 8600 * S, ("sum_Iv_stieltjes_8600", sum_v_low))
+    need(sum_v_low[1] < 8457 * S, ("sum_Iv_stieltjes_8457", sum_v_low))
     err_v_main = iv_add(
         iv_add(iv_div(iv_mul(sqrt_1k, sum_v_low), sx_iv), pp_err),
         iv_add(triv_err_1k, (0, hi_zero_v_main_hi)),
@@ -1502,12 +1540,14 @@ def verify_platt_trudgian_and_zero_sums(
         48,
     )
     need(stieltjes_24[1] < 40 * S, ("stieltjes_24", stieltjes_24))
-    for q_end in (125630, 126000, 126002, 2 * r_maj):
-        sq = iv_sqrt(iv_int(q_end))
-        tsq = iv_add(iv_scale(sq, even_lin), iv_div(iv_int(even_const), sq))
-        need(tsq[1] < 280000 * S, ("T_sqrt_q_reg3", q_end, tsq))
+    need(r_maj == R_MAJ and odd_num == 99000000 and even_lin == 199 and even_const == 37000000,
+         "parity_parameters")
+    need(even_lin * 126000 + even_const <= odd_num, "small_q_height")
+    need(iv_div(iv_int(odd_num), iv_sqrt(iv_int(126000)))[1] < 280000 * S,
+         "odd_large_q_T_sqrt_q")
+    small_even, full_even = verify_parity_cells(odd_num, even_lin, even_const)
     tsq_reg2 = iv_div(iv_int(odd_num), iv_sqrt(iv_int(1001)))
-    need(tsq_reg2[1] < 3140000 * S, ("T_sqrt_q_reg2", tsq_reg2))
+    need(tsq_reg2[1] < 3130000 * S, ("T_sqrt_q_reg2", tsq_reg2))
 
     pref_reg1 = iv_mul(iv_mul(rodrigues["bump_b"]["c0_cap_iv"], stieltjes_24), iv_int(odd_num))
     pref_reg2 = iv_mul(iv_mul(rodrigues["bump_b"]["c0_cap_iv"], stieltjes_24), iv_int(3140000))
@@ -1527,16 +1567,12 @@ def verify_platt_trudgian_and_zero_sums(
     hi_zero_case2_odd = iv_mul_pow_hi(pref_reg3, cv_case2_odd, 24)
     need(hi_zero_case2_odd * (10**6) < 1 * S, ("high_zero_case2_odd_1e6", hi_zero_case2_odd))
 
-    cv_case2 = iv_div(iv_mul(iv_frac(16, 10), iv_add(iv_int(66), iv_scale(pi_iv, 4))), iv_int(384))
-    need(cv_case2[1] * 1000 < 328 * S, ("cv_case2", cv_case2))
-    hi_zero_case2 = iv_mul_pow_hi(pref_reg3, cv_case2, 24)
-    need(hi_zero_case2 * 100000 < 6 * S, ("high_zero_case2", hi_zero_case2))
-    hi_zero_case2_all = max(hi_zero_case2, hi_zero_case2_reg2, hi_zero_case2_odd)
+    hi_zero_case2_all = max(small_even, hi_zero_case2_reg2, hi_zero_case2_odd)
 
     iv_c2_d2 = iv_mul(u16_32, rodrigues["d2_v_2"])
     need(iv_c2_d2[1] < 705 * S, ("Iv_c2_d2", iv_c2_d2))
     sum_inv_g2 = iv_div(iv_mul(alpha2, iv_add(iv_log_int(2 * r_maj * 20), iv_frac(611, 100))), iv_int(20))
-    need(sum_inv_g2[1] * 100 < 117 * S and sum_inv_g2[1] * 100 < 121 * S, ("sum_inv_gamma2_d2", sum_inv_g2))
+    need(sum_inv_g2[1] * 10**6 < 1166263 * S, ("sum_inv_gamma2_d2", sum_inv_g2))
     sum_v_d2 = iv_add(iv_scale(z20_400k, 2), iv_mul(iv_c2_d2, sum_inv_g2))
     need(sum_v_d2[1] < 1268 * S and sum_v_d2[1] < 1298 * S, ("sum_Iv_mid_d2", sum_v_d2))
 
@@ -1550,7 +1586,7 @@ def verify_platt_trudgian_and_zero_sums(
         iv_frac(1, min_phi_1k_10k),
         iv_add(
             iv_div(iv_scale(sum_v_d2, 100), sx_iv),
-            iv_add((0, hi_zero_case2_all), iv_add(pp_err, triv_err_400k)),
+            iv_add((0, hi_zero_case2_reg2), iv_add(pp_err, triv_err_400k)),
         ),
     )
     pv_mid_400k = iv_add(
@@ -1564,15 +1600,6 @@ def verify_platt_trudgian_and_zero_sums(
     need(pv_mid_400k[1] * 10000 < 14 * S, ("pv_mid_400k", pv_mid_400k))
 
     # 7. M_mid with |delta| > 2 (q <= 400000, |delta| <= B <= 8R/q):
-    need(
-        66 * even_const * S > iv_scale(pi_iv, 2 * 1600000 * even_lin)[1],
-        ("cv_reg3_increasing", even_lin, even_const),
-    )
-    need(
-        even_lin * 126002 + even_const < even_lin * (2 * r_maj) + even_const,
-        "qT_increasing_direction",
-    )
-
     cv_reg1 = iv_div(
         iv_mul(iv_frac(16, 10), iv_add(iv_int(66 * 1000), iv_scale(pi_iv, 2 * 1600000))),
         iv_int(odd_num),
@@ -1585,29 +1612,18 @@ def verify_platt_trudgian_and_zero_sums(
         iv_mul(iv_frac(16, 10), iv_add(iv_int(66 * r_maj), iv_scale(pi_iv, 2 * 800000))),
         iv_int(odd_num),
     )
-    cv_reg3_even_lo = iv_div(
-        iv_mul(iv_frac(16, 10), iv_add(iv_int(66 * 126002), iv_scale(pi_iv, 2 * 1600000))),
-        iv_int(even_lin * 126002 + even_const),
-    )
-    cv_reg3_even = iv_div(
-        iv_mul(iv_frac(16, 10), iv_add(iv_int(66 * 2 * r_maj), iv_scale(pi_iv, 2 * 1600000))),
-        iv_int(even_lin * 2 * r_maj + even_const),
-    )
-    need(cv_reg3_even_lo[1] < cv_reg3_even[0], ("cv_endpoints_ordered", cv_reg3_even_lo, cv_reg3_even))
+
     need(cv_reg1[1] * 1000 < 164 * S, ("cv_reg1", cv_reg1))
     need(cv_reg2[1] * 1000 < 298 * S, ("cv_reg2", cv_reg2))
     need(cv_reg3_odd[1] * 1000 < 296 * S, ("cv_reg3_odd", cv_reg3_odd))
-    need(cv_reg3_even[1] * 1000 < 381 * S, ("cv_reg3_even", cv_reg3_even))
 
     hi_zero_reg1 = iv_mul_pow_hi(pref_reg1, cv_reg1, 24)
     hi_zero_reg2 = iv_mul_pow_hi(pref_reg2, cv_reg2, 24)
     hi_zero_reg3_odd = iv_mul_pow_hi(pref_reg3, cv_reg3_odd, 24)
-    hi_zero_reg3 = iv_mul_pow_hi(pref_reg3, cv_reg3_even, 24)
     need(hi_zero_reg1 * (10**8) < 1 * S, ("high_zero_reg1_1e8", hi_zero_reg1))
     need(hi_zero_reg2 * 100000 < 7 * S, ("high_zero_reg2", hi_zero_reg2))
     need(hi_zero_reg3_odd * 100000 < 1 * S, ("high_zero_reg3_odd_1e5", hi_zero_reg3_odd))
-    need(hi_zero_reg3 * 10000 < 21 * S, ("high_zero_reg3", hi_zero_reg3))
-    hi_zero_mid_all = max(hi_zero_reg1, hi_zero_reg2, hi_zero_reg3_odd, hi_zero_reg3)
+    hi_zero_mid_all = max(hi_zero_reg1, hi_zero_reg2, hi_zero_reg3_odd, full_even)
 
     # Critical-line residual IBP tail (H_1 < |gamma| <= T(q), extra r^(-1/2) <= 2) at exact e^20.914: < 3.3e-14.
     need(168 * 66 * (10**6) * (10**15) * S < 33 * (4**24) * scale["e_20914"][0], "mid_res_ibp_tail_33e14")
@@ -1794,9 +1810,10 @@ def verify_lambda_harmonic_bound(
         if p_base >= 2:
             psi_acc = iv_add(psi_acc, iv_log_int(p_base))
         need(psi_acc[1] * 100 < 105 * n * S, ("chebyshev_small_psi", n, psi_acc))
-    need(iv_mul(iv_frac(68, 32), l2_iv)[1] * 10 < 15 * S, "chebyshev_ge32_15")
-    log2_100 = iv_div(iv_log_int(100), l2_iv)
-    cheb_100 = iv_mul(iv_add(iv_int(2), iv_div(iv_sub(log2_100, (S, S)), iv_int(100))), l2_iv)
+    for n in range(32, 100):
+        ceiling = (n - 1).bit_length()
+        need((2*n + ceiling - 1) * l2_iv[1] * 2 < 3*n*S, ("chebyshev_ceiling", n))
+    cheb_100 = iv_add(iv_scale(l2_iv, 2), iv_div(iv_log_int(100), iv_int(100)))
     need(cheb_100[1] * 1000 < 1442 * S, ("chebyshev_ge100_1442", cheb_100))
     need(
         iv_add(iv_div(iv_add((S, S), l2_iv), iv_int(4)), iv_frac(5, 10))[1] < S,
@@ -1842,7 +1859,7 @@ def verify_lambda_harmonic_bound(
     need(iv_exp_pos(16, 1)[0] > 888 * 10000 * S, "u_r2_div_1e4_gt_888")
     need(iv_exp_pos(405, 100)[0] > 36 * S, "e405_gt_36")
 
-    # Small-M mean-square constants (Regime I: 0.36 / 0.80; Regime II: exact e^-4.05 multipliers -> 0.32 / 0.65 -> 0.34):
+    # Small-M mean-square constants (Regime I: 0.34 / 0.69; Regime II: exact e^-4.05 multipliers -> 0.32 / 0.65 -> 0.34):
     e_m28 = iv_exp_neg(28, 10)
     kap_hi = iv_mul(iv_frac(60, 100), iv_add((S, S), e_m28))
     kap_lo = iv_mul(iv_frac(51, 100), iv_add((S, S), e_m28))
@@ -1856,10 +1873,10 @@ def verify_lambda_harmonic_bound(
     odd_sum_162 = iv_mul(iv_mul(pi2_over_8, pi2_over_8), odd_cube)
     need(odd_sum_162[1] * 100 < 162 * S, ("small_m_odd_sum_162", odd_sum_162))
 
-    one_p_l1e4 = iv_add((S, S), iv_log_int(10000))
+    one_p_l1e4 = iv_add((S, S), iv_div(iv_log_int(10000), iv_int(2)))
     sm_r1_hi = iv_mul(kap_hi, iv_sqrt(iv_add(iv_div(odd_sum_162, iv_int(6)), iv_div(iv_mul(one_p_l1e4, one_p_l1e4), iv_int(10000)))))
     sm_r1_lo = iv_mul(kap_lo, iv_sqrt(odd_sum_162))
-    need(sm_r1_hi[1] * 100 < 36 * S and sm_r1_lo[1] * 100 < 80 * S, ("small_m_r1_036_080", sm_r1_hi, sm_r1_lo))
+    need(sm_r1_hi[1] * 100 < 34 * S and sm_r1_lo[1] * 100 < 69 * S, ("small_m_r1_034_069", sm_r1_hi, sm_r1_lo))
 
     # Regime II: W/d > e^4.05 > 36 => 0.60 + 0.51*e^-4.05 < 0.61; M < 10^4 => U/d > 888 => 0.5001*(1 + e^-4.05) < 0.51.
     e_m405 = iv_exp_neg(405, 100)
@@ -1907,8 +1924,11 @@ def verify_divisor_mean_square(
     u_r1 = iv_exp_pos(128, 10)
     w_r1 = iv_exp_pos(156, 10)
     ud1_r1 = iv_mul(u_r1, iv_frac(28, 10))
-    err_one = iv_div(iv_frac(64, 100), ud1_r1)
-    err_lead = iv_mul(iv_int(25), err_one)
+    # Compare slopes and intercepts of (log(T/W) + gamma + log(2) + 2) and 8.6 D1.
+    for slope, d_slope, offset in [(1450, 170, 110), (2000, 400, 80), (1975, 325, 80)]:
+        need(10*slope < 86*d_slope, "lead_slope")
+        need(1000*(gamma_iv[1]+l2_iv[1]+2*S) < 96*offset*S, "lead_intercept")
+    err_lead = iv_div(iv_mul(iv_frac(86, 10), iv_frac(64, 100)), u_r1)
     err_w_abel = iv_div(iv_frac(36, 10), u_r1)
     err_cl = iv_div(iv_mul(iv_frac(96, 100), iv_frac(166, 10)), ud1_r1)
     log2_w = iv_div(iv_frac(156, 10), l2_iv)
@@ -2132,7 +2152,7 @@ def verify_omega7_minimal_cd(c_half_ctx, c_d_min_override=None, r_maj=R_MAJ, gam
         err_min = iv_div(iv_mul(iv_frac(60 * 128, 100), a_d_iv), h_min_s)
         den_min = iv_add(iv_sub(iv_add(iv_sub(l_q_over_r, iv_log_frac(h_min, r_maj)), gamma_iv), err_min), c_d)
         num_min = iv_div(num_d, iv_sqrt(iv_frac(h_min, r_maj)))
-        need(num_min[1] * 100 < 595 * S, ("omega7_num_lt_595", d_val, num_min))
+        need(num_min[1] < c_half_ctx["numerator"][0], ("omega7_num_lt_595", d_val, num_min))
         need(iv_div(num_min, den_min)[1] < c_half_1[0], ("omega7_ratio", d_val, num_min, den_min))
 
     need(min_c_d_val == 870870, ("omega7_min_at_870870", min_c_d_val))
@@ -2150,11 +2170,38 @@ def verify_omega7_minimal_cd(c_half_ctx, c_d_min_override=None, r_maj=R_MAJ, gam
     return {"min_c_d_D": min_c_d_val, "min_c_d_iv": min_c_d_iv}
 
 
-def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
+def case_b_rows(label):
+    """Read the actual printed cells. Keep exact fractions and the three jumps."""
+    tex = Path(__file__).resolve().parents[1].joinpath("paper", "main.tex").read_text(encoding="utf-8")
+    body = tex.split(r"\label{tab:caseB_" + label + "}")[1].split(r"\bottomrule")[0]
+    rows = {}
+    for line in body.split(r"\midrule")[1].strip().splitlines():
+        cells = line.strip().rstrip("\\").replace("$", "").split("&")
+        d = int(cells[0])
+        need(d not in rows and len(cells) == 11, ("table_shape", label, d))
+        rows[d] = [tuple(map(int, cell.split(","))) if "," in cell else F(cell.strip())
+                   for cell in cells[1:]]
+    need(sorted(rows) == [2, 6, 10, 14, 30, 42, 70, 210], ("table_classes", label))
+    return rows
+
+
+def check_case_b_row(d, row, prefix, upper, num, den):
+    """Check exact columns, directed bounds and the ratio before display rounding."""
+    need(row[:len(prefix)] == prefix, ("table_exact", d))
+    ratio = iv_div(num, den)
+    need(len(prefix)+len(upper)+3 == len(row), ("table_columns", d))
+    for bound, interval in zip(row[len(prefix):-2] + [row[-1]], upper + [num, ratio]):
+        need(interval[1] <= bound*S, ("table_upper", d, bound, interval))
+    need(row[-2]*S <= den[0] <= den[1] < (row[-2] + F(1, 10000))*S,
+         ("table_den", d, row[-2], den))
+    return ratio
+
+
+def verify_c_half(r_maj=R_MAJ, gamma_iv=None, plant=False):
     """Euler product and complete Case (A1), (A2) (exhaustive omega=7), and (B) (K = 4*2^{omega(d)-1}) for C_{1/2}."""
     if gamma_iv is None:
         gamma_iv = iv_euler_gamma()
-    primes_97 = primes_up_to(97)
+    primes_47 = primes_up_to(47)
     two_r = 2 * r_maj
 
     z32 = (0, 0)
@@ -2164,20 +2211,20 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
     z32 = iv_add(z32, iv_div(iv_int(2), iv_sqrt(iv_frac(21, 2))))
     need(z32[1] * 100 < 262 * S, ("zeta_3_2", z32))
 
-    # Tail past 47: exp((48/47)*(2/3)*47^(-3/2)) < 376/375; exact tail past 97 also verified.
+    # Tail past 47: exp((48/47)*(2/3)*47^(-3/2)) < 376/375.
     tail_47_arg = iv_div(iv_mul(iv_frac(32, 47), (S, S)), iv_scale(iv_sqrt(iv_int(47)), 47))
     need(iv_exp_pos(tail_47_arg[1], S)[1] < iv_frac(376, 375)[0], ("c_half_tail_376_375", tail_47_arg))
 
     corr = (S, S)
-    for p in primes_97:
+    for p in primes_47:
         yp = iv_div((S, S), iv_sqrt(iv_int(p)))
         one_m_yp = iv_sub((S, S), yp)
         fac = iv_add((S, S), iv_div(iv_mul(yp, one_m_yp), iv_int(p * (p - 1))))
         corr = iv_mul(corr, fac)
-    tail_exp = iv_div((S, S), iv_scale(iv_sqrt(iv_int(98)), 97))
+    tail_exp = tail_47_arg
     corr = iv_mul(corr, iv_exp_pos(tail_exp[1], S))
     c_star = iv_mul(z32, corr)
-    need(c_star[1] * 100 < 309 * S, ("C_star_half", c_star))
+    need(c_star[1] * 100 < 308 * S, ("C_star_half", c_star))
 
     neigh = [3, 5, 7, 11, 13, 17, 19, 23, 29]
     for i in range(len(neigh) - 1):
@@ -2189,13 +2236,16 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
     rhs_31 = iv_add((S, S), iv_div(_c_p_iv(13), iv_int(7)))
     need(lhs_31[0] > rhs_31[1], ("neighbor_13_31_half", lhs_31, rhs_31))
 
-    l_q = iv_sub(iv_frac(20914, 1000), iv_div(iv_log_int(32), iv_int(2)))
+    slope = iv_frac(41828, 2000)
+    l_q = iv_sub(slope, iv_div(iv_log_int(32), iv_int(2)))
     l_r = iv_log_int(r_maj)
     l_q_over_r = iv_sub(l_q, l_r)
     h_at_r = iv_exp_pos_iv(l_q_over_r)
     need(h_at_r[0] > 1069 * S, ("H_at_R_r1", h_at_r))
     need(l_q[0] - 16 * S > iv_log_int(24)[1], ("H_at_B1_gt_24", l_q))
-    c_half_1 = iv_div(iv_frac(595, 100), iv_frac(978, 100))
+    numerator, base = iv_frac(595, 100), iv_frac(978, 100)
+    need(slope[0] > base[1], "z_times_half_decreasing")
+    c_half_1 = iv_div(numerator, base)
 
     num_w6 = c_star
     for p in [2, 3, 5, 7, 11, 13]:
@@ -2210,13 +2260,13 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
     r_a1_w8_num = iv_mul(num_w8, iv_sqrt(iv_frac(r_maj, 4849845)))
     g_h_w8 = iv_add(iv_sub(l_q, iv_log_int(4849845)), iv_frac(107, 100))
     need(g_h_w8[0] * 100 > 485 * S and g_h_w8[1] * 100 < 486 * S, ("omega8_den_485", g_h_w8))
-    need(r_a1_w8_num[1] * 100 < 131 * S and r_a1_w8_num[1] * 100 < 595 * S, ("case_A1_w8_num", r_a1_w8_num))
+    need(r_a1_w8_num[1] * 100 < 131 * S and r_a1_w8_num[1] < numerator[0], ("case_A1_w8_num", r_a1_w8_num))
     need(iv_div(r_a1_w8_num, g_h_w8)[1] < c_half_1[0], ("case_A1_w8", r_a1_w8_num, g_h_w8))
 
     r_a1_w7_num = iv_div(num_w7, iv_sqrt(iv_frac(22, 10)))
     g_h_22r = iv_add(iv_sub(l_q_over_r, iv_log_frac(22, 10)), iv_frac(107, 100))
     need(g_h_22r[0] * 100 > 725 * S, ("case_A1_den_725", g_h_22r))
-    need(r_a1_w7_num[1] * 100 < 595 * S and iv_div(r_a1_w7_num, g_h_22r)[1] < c_half_1[0], ("case_A1_w7", r_a1_w7_num, g_h_22r))
+    need(r_a1_w7_num[1] < numerator[0] and iv_div(r_a1_w7_num, g_h_22r)[1] < c_half_1[0], ("case_A1_w7", r_a1_w7_num, g_h_22r))
 
     # Case (A2): R <= h < 2.2*R (omega(D) <= 6 monotonicity + neighbor replacement -> peak at D = 30030):
     a6_iv = iv_frac(30030, 5760)
@@ -2241,6 +2291,9 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
         "l_q_over_r": l_q_over_r,
         "h_at_r": h_at_r,
         "c_half_at_1": c_half_1,
+        "numerator": numerator,
+        "base": base,
+        "slope": slope,
     }
     omega7_res = verify_omega7_minimal_cd(c_half_ctx, r_maj=r_maj, gamma_iv=gamma_iv)
     c_half_ctx["omega7"] = omega7_res
@@ -2249,7 +2302,10 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
     g_mv_r1 = iv_add(l_q_over_r, iv_frac(107, 100))
     need(g_mv_r1[0] * 100 > 804 * S, ("case_B_g_mv_804", g_mv_r1))
     need(iv_exp_pos(1, 94)[1] < iv_frac(94, 93)[0], "case_B_tail_94_93")
-    p_tail_97 = iv_exp_pos(1, 198)
+    rows = case_b_rows("half")
+    if plant:
+        rows[6][-2] += F(1, 10000)
+    ratios = []
     extra_ps = [11, 13, 17, 19, 23, 29, 31]
     for d in [2, 6, 10, 14, 30, 42, 70, 210]:
         d_star = d
@@ -2265,7 +2321,7 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
         a_iv = iv_frac(a_num_int, a_den_int)
 
         d_small = [p for p in [2, 3, 5, 7] if d % p == 0]
-        w_iv = z32
+        w_iv = iv_frac(262, 100)
         c_d = (0, 0)
         phi_n = 1
         phi_d = 1
@@ -2284,19 +2340,25 @@ def verify_c_half(r_maj=R_MAJ, gamma_iv=None):
         j32_inv = iv_div((S, S), iv_scale(iv_sqrt(iv_int(j_p)), j_p))
         u2 = iv_mul(iv_sqrt(iv_int(k_cut)), iv_sub(iv_sub(w_iv, (S, S)), j32_inv))
         u3 = iv_add(iv_frac(2 * phi_n, phi_d), iv_frac(1, 4))
-        u_iv = (min(u1[0], u2[0], u3[0]), max(u1[1], u2[1], u3[1]))
+        u_iv = (max(u1[0], u2[0], u3[0]), max(u1[1], u2[1], u3[1]))
 
-        p_iv = p_tail_97
-        for p in primes_97:
+        p_iv = iv_frac(94, 93)
+        for p in primes_47:
             if d % p != 0:
                 p_iv = iv_mul(p_iv, iv_frac(p * (p - 1) + 1, p * (p - 1)))
         pm1 = iv_sub(p_iv, (S, S))
-        max_uw = (max(u_iv[0], w_iv[0]), max(u_iv[1], w_iv[1]))
-        num_b = iv_mul(a_iv, iv_add(u_iv, iv_mul(pm1, max_uw)))
-        den_b_lo = max(g_mv_r1[0], c_base_r1[0] + c_d[0])
-        ratio_b_hi = up(num_b[1] * S, den_b_lo)
+        need(u_iv[1] <= w_iv[0], ("half_U_le_W", d))
+        num_b = iv_mul(a_iv, iv_add(u_iv, iv_mul(pm1, w_iv)))
+        den_b = iv_add(iv_frac(736, 100), c_d)
+        need(den_b[0] > iv_frac(804, 100)[1], ("half_den_branch", d))
+        ratio = check_case_b_row(d, rows[d], [j_p, k_cut, d_star],
+                                 [a_iv, w_iv, u_iv, pm1], num_b, den_b)
+        ratios.append(ratio)
+        ratio_b_hi = ratio[1]
         need(ratio_b_hi < c_half_1[0], ("case_B_half", d, ratio_b_hi, c_half_1[0]))
-        need(num_b[1] * 100 < 595 * S, ("case_B_half_num_lt_595", d, num_b))
+        need(num_b[1] < numerator[0], ("case_B_half_num_lt_595", d, num_b))
+    need(max(r[0] for r in ratios)*10**8 > 58609817*S and
+         max(r[1] for r in ratios)*10**8 < 58609818*S, "half_table_max")
 
     return c_half_ctx
 
@@ -2330,27 +2392,26 @@ def verify_c_two_fifths(r_maj=R_MAJ, l2_start_num=55212, l2_start_den=1000, gamm
     if gamma_iv is None:
         gamma_iv = iv_euler_gamma()
     primes_47 = primes_up_to(47)
-    primes_97 = primes_up_to(97)
     two_r = 2 * r_maj
     cap_c25 = iv_frac(385, 1000)
 
     z75 = (0, 0)
-    for n in range(1, 21):
+    for n in range(1, 11):
         n25 = iv_fifth_sq(n, 1)
         z75 = iv_add(z75, iv_div((S, S), iv_scale(n25, n)))
-    z75 = iv_add(z75, iv_div(iv_frac(5, 2), iv_fifth_sq(41, 2)))
+    z75 = iv_add(z75, iv_div(iv_frac(5, 2), iv_fifth_sq(21, 2)))
     need(z75[1] * 100 < 311 * S, ("zeta_7_5", z75))
 
     corr = (S, S)
-    for p in primes_97:
+    for p in primes_47:
         yp = iv_div((S, S), iv_fifth_sq(p, 1))
         one_m_yp = iv_sub((S, S), yp)
         fac = iv_add((S, S), iv_div(iv_mul(yp, one_m_yp), iv_int(p * (p - 1))))
         corr = iv_mul(corr, fac)
-    tail_exp = iv_div((S, S), iv_scale(iv_fifth_sq(98, 1), 97))
+    tail_exp = iv_div(iv_frac(48*5, 47*7), iv_scale(iv_fifth_sq(47, 1), 47))
     corr = iv_mul(corr, iv_exp_pos(tail_exp[1], S))
     c_star = iv_mul(z75, corr)
-    need(c_star[1] * 1000 < 3620 * S and c_star[1] * 100 < 364 * S, ("C_star_2_5", c_star))
+    need(c_star[1] * 100000 < 361988 * S, ("C_star_2_5", c_star))
 
     def F_p_25(p):
         yp = iv_div((S, S), iv_fifth_sq(p, 1))
@@ -2422,7 +2483,9 @@ def verify_c_two_fifths(r_maj=R_MAJ, l2_start_num=55212, l2_start_den=1000, gamm
     max_ratio_hi = max(r_case_a_w6[1], r_case_a_w7[1], r_case_a_w8[1])
 
     # Case (B): D/2 <= h <= R across all 8 coprimality classes d | 210 with exact periodic B_d and bridges at d = 14, 70:
-    need(iv_exp_pos(1, 102)[1] < iv_frac(94, 93)[0], "c25_caseB_tail_94_93")
+    rows = case_b_rows("twofifths")
+    ratios = []
+    need(iv_exp_pos(1, 94)[1] < iv_frac(94, 93)[0], "c25_caseB_tail_94_93")
     extra_ps = [11, 13, 17, 19, 23, 29, 31]
     bd_exact = {2: (1, 1), 6: (4, 3), 10: (8, 5), 14: (12, 7), 30: (28, 15), 42: (16, 7), 70: (88, 35), 210: (106, 35)}
     for d in [2, 6, 10, 14, 30, 42, 70, 210]:
@@ -2462,22 +2525,30 @@ def verify_c_two_fifths(r_maj=R_MAJ, l2_start_num=55212, l2_start_den=1000, gamm
         j75_inv = iv_div(iv_fifth_sq(1, j_1), iv_int(j_1))
         u2 = iv_mul(iv_fifth_sq(k_2, 1), iv_sub(iv_sub(w_iv, (S, S)), j75_inv))
         u3 = iv_add(iv_frac(5 * phi_d, 2 * d), iv_frac(1, 4))
-        u_hi = max(u1[1], u2[1], u3[1])
+        candidates = [u1, u2, u3]
         if k_2 * bd_exact[d][1] < 4 * bd_exact[d][0]:
             need(k_3 * bd_exact[d][1] >= 4 * bd_exact[d][0], ("c25_bridge_cut", d))
             k75_inv = iv_div(iv_fifth_sq(1, k_2), iv_int(k_2))
             u_br = iv_mul(iv_fifth_sq(k_3, 1), iv_sub(iv_sub(iv_sub(w_iv, (S, S)), j75_inv), k75_inv))
-            u_hi = max(u_hi, u_br[1])
+            candidates.append(u_br)
+        u_iv = (max(u[0] for u in candidates), max(u[1] for u in candidates))
+        u_hi = u_iv[1]
         need(u_hi <= w_iv[0], ("c25_U_le_W", d, u_hi, w_iv))
 
         p_iv = iv_frac(94, 93)
         for p in primes_47:
             if d % p != 0:
                 p_iv = iv_mul(p_iv, iv_frac(p * (p - 1) + 1, p * (p - 1)))
-        num_b = iv_mul(a_iv, iv_add((0, u_hi), iv_mul(iv_sub(p_iv, (S, S)), w_iv)))
+        num_b = iv_mul(a_iv, iv_add(u_iv, iv_mul(iv_sub(p_iv, (S, S)), w_iv)))
         den_b = iv_add(iv_frac(1410, 100), c_d)
         need(den_b[1] <= l2_half[0], ("c25_caseB_zprime_scale", d, den_b))
-        ratio_b_hi = up(num_b[1] * S, den_b[0])
+        jumps = (j_1, k_2, k_3)
+        b_exact = F(*bd_exact[d])
+        need(rows[d][3] == b_exact, ("table_B", d))
+        ratio = check_case_b_row(d, rows[d], [jumps, d_star],
+                                 [a_iv, (b_exact*S,)*2, w_iv, u_iv, p_iv], num_b, den_b)
+        ratios.append(ratio)
+        ratio_b_hi = ratio[1]
         if ratio_b_hi > max_ratio_hi:
             max_ratio_hi = ratio_b_hi
         need(ratio_b_hi * 10000 < 3775 * S and ratio_b_hi * 1000 < 378 * S, ("c25_caseB_ratio", d, ratio_b_hi))
@@ -2486,6 +2557,8 @@ def verify_c_two_fifths(r_maj=R_MAJ, l2_start_num=55212, l2_start_den=1000, gamm
                 num_b[1] * 1000 < 5583 * S and den_b[0] * 1000 > 14793 * S,
                 ("c25_caseB_d2_5583_14793", num_b, den_b),
             )
+    need(max(r[0] for r in ratios)*10**8 > 37732254*S and
+         max(r[1] for r in ratios)*10**8 < 37732255*S, "two_fifths_table_max")
 
     # Unbounded large-h tail e^17 < h <= e^(17*z'):
     log_2e17_r = iv_sub(iv_add(iv_int(17), iv_log_int(2)), l_r)
@@ -2536,9 +2609,6 @@ class RegimeIConfig:
     z_energy_coeff_c: int = 2102       # 21.02 * z
     i_far_1e5: int = 160               # 0.00160
     i_near_1e4: int = 45               # 0.0045
-    c_half_num_c: int = 595            # 5.95
-    c_half_base_c: int = 978           # 9.78
-    c_half_slope_m: int = 20914        # 20.914
     m_cap_milli: int = 2025            # 2.025
 
 
@@ -2607,6 +2677,10 @@ def verify_regime1_type1_and_bilinear(r_maj=R_MAJ):
     tails_tot = (0, tail_ic_hi + tail_ia_hi + tail_ib_hi)
 
     # Case 2 unscaled central hits (largest at z = 1, r = e^16; 8/Q_1 = 63.2*e^-25.828, 8*Y_1/Q_1 = 101.12*e^2.6):
+    # For q' > Q1/2 the scaled cost is below 4/(1-2/Q1)+1 < 6.
+    q_lower = 2 * 10**10
+    need(iv_exp_pos(25828, 1000)[0]*10 > 79*q_lower*S, "case2_Q1_lower")
+    need(4*q_lower < 5*(q_lower-2), "case2_transition")
     eight_over_q1 = iv_mul(iv_frac(632, 10), iv_exp_neg(25828, 1000))
     log_8y1_q1 = iv_add(iv_log_frac(632 * 16, 100), iv_frac(26, 10))
     case2_cent = iv_mul(
@@ -2647,7 +2721,7 @@ def verify_regime1_type1_and_bilinear(r_maj=R_MAJ):
         iv_int(den_c1),
     )
     fb_c1_tot = iv_add(iv_add(fb_c1_c, fb_c1_a), fb_c1_b)
-    need(fb_c1_tot[1] * (10**5) < 65 * S, ("r1_type1_fb_c1_00065", fb_c1_tot))
+    need(fb_c1_tot[1] * (10**6) < 646 * S, ("r1_type1_fb_c1_000646", fb_c1_tot))
 
     # Parity-separated decreasing-integral central bounds (even p=1, nu0=0; odd p=2, nu0=1):
     one_plus_l2 = iv_add((S, S), l2_iv)
@@ -2813,7 +2887,7 @@ def verify_regime1_k2_bound(
     }
 
 
-def verify_regime1_sweep(r1_cfg, r1_bounds, r1_t1_info, zero_info, rest_info):
+def verify_regime1_sweep(r1_cfg, r1_bounds, r1_t1_info, zero_info, rest_info, c_half_info):
     """64-cell outward-interval sweep across Regime I [1.0, 1.32] using propagated Type I bounds and consistent envelopes."""
     for a_num, b_num, t_num, t_den in [
         (9287, 1600, 1, 2),
@@ -2890,11 +2964,9 @@ def verify_regime1_sweep(r1_cfg, r1_bounds, r1_t1_info, zero_info, rest_info):
             i_near_cfg_iv,
         )
 
-        den_c = iv_add(
-            iv_frac(r1_cfg.c_half_base_c, 100),
-            iv_mul(iv_frac(r1_cfg.c_half_slope_m, 1000), iv_frac(idx * span_num, span_den)),
-        )
-        c_max = iv_div(iv_frac(r1_cfg.c_half_num_c, 100), den_c)
+        offset = iv_frac(idx * span_num, span_den)
+        den_c = iv_add(c_half_info["base"], iv_mul(c_half_info["slope"], offset))
+        c_max = iv_div(c_half_info["numerator"], den_c)
         term2 = iv_mul(iv_mul(iv_mul(z_coeff, zlo), c_max), near_coeff)
 
         total_hi = term1[1] + term2[1] + rest_hi
@@ -3149,8 +3221,8 @@ def verify_regime2_far_type1(pi_iv=None, r_exp_milli=17000, cap_1e5=9):
     t1 = iv_div(t1_num, iv_scale(e_r, 2))
     need(t1[1] * (10**6) < 26 * S, ("r2_far_t1_k0_26e6", t1))
 
-    # Term 2 (k != 0, supremum sum): (1 + log Q_1) <= (55.212 - r_exp)*h; sum F*(7.9*M_f*r/x + 2*sqrt(M_f*C_f)/(7.9*r)):
-    log_q1_coeff = iv_sub(l_start, r_exp)
+    # Supremum at h=1. The factor 1+log Q_1 grows at most linearly for h >= 1.
+    log_q1_coeff = iv_sub(iv_add((S, S), iv_sub(l_start, r_exp)), iv_log_frac(79, 10))
     rt_cv = iv_sqrt(c_v)
     rt_mv1_cv1 = iv_sqrt(iv_mul(m_v1, c_v1))
     sum_f_rt = iv_add(iv_add(iv_mul(f1_a, rt_cv), iv_mul(f1_b, rt_mv1_cv1)), iv_mul(f1_c, rt_cv))
@@ -3159,7 +3231,7 @@ def verify_regime2_far_type1(pi_iv=None, r_exp_milli=17000, cap_1e5=9):
     e_l_minus_r = iv_exp_pos(55212 - r_exp_milli, 1000)
     t2_tiny = iv_div(iv_mul(iv_mul(log_q1_coeff, iv_frac(79, 10)), sum_f_mf), e_l_minus_r)
     t2 = iv_add(t2_main, t2_tiny)
-    need(t2[1] * (10**6) < 49 * S, ("r2_far_t1_sup_49e6", t2))
+    need(t2[1] * (10**6) < 47 * S, ("r2_far_t1_sup_47e6", t2))
 
     # Term 3 (k != 0, integral sum): sum 4*F*sqrt(M_f*C_f)*Y/x:
     y1_over_x_f = iv_div(iv_mul(iv_frac(16, 10), e_08), e_1975)
@@ -3448,7 +3520,7 @@ def verify_final_usable_margin(scale, zero_info, minor_max_hi, rep_cap_milli=3):
 
 
 # ---------------------------------------------------------------------------
-# 10. Real-mutation negative controls (41 live controls; zero assert; -O-safe)
+# 10. Calibrated negative controls
 # ---------------------------------------------------------------------------
 
 def expect_failure(fn, expected_tag, label):
@@ -3466,7 +3538,7 @@ def expect_failure(fn, expected_tag, label):
 
 
 def test_planted_failures(ctx):
-    """41 genuine mutation controls exercising live mathematical paths across every verification stage."""
+    """Mutate selected inputs or proposed bounds and check the rejection reason."""
     pi_iv = ctx["pi_iv"]
     gamma_iv = ctx["gamma_iv"]
     scale = ctx["scale"]
@@ -3482,7 +3554,14 @@ def test_planted_failures(ctx):
     near_t1_info = ctx["near_t1_info"]
     far_t1_info = ctx["far_t1_info"]
 
-    # 1-2. Mutated seeds exercising live step_ulam combinatorics:
+    expect_failure(lambda: verify_parity_cells(small_ppm=100), "parity_cell", "parity_small")
+    expect_failure(lambda: verify_parity_cells(full_ppm=1000), "parity_cell", "parity_full")
+    expect_failure(lambda: verify_bmor(stop=420 * 10**18), "bmor_error", "bmor_range")
+    expect_failure(lambda: verify_bmor(shift=34), "bmor_shift", "bmor_shift")
+    expect_failure(lambda: verify_helfgott(coeff=2200), "weighted_margin", "helfgott_weight")
+    expect_failure(lambda: verify_helfgott(bad_count=9), "count_margin", "helfgott_count")
+    expect_failure(lambda: verify_c_half(plant=True), "table_den", "inward_table_denominator")
+
     expect_failure(
         lambda: verify_seed_and_base(seed=frozenset({3, 5, 7, 13})),
         "stage1_exclusions",
@@ -3567,7 +3646,7 @@ def test_planted_failures(ctx):
 
     # 13. Violated Platt conductor height at exactly q = 400000:
     expect_failure(
-        lambda: verify_platt_heights_only(even_lin=201, even_const=74600000),
+        lambda: verify_platt_heights_only(even_lin=201, even_const=37100000),
         "('platt_even_q', 400000,",
         "violated_platt_height_q_400000",
     )
@@ -3705,6 +3784,7 @@ def test_planted_failures(ctx):
             },
             zero_info,
             rest_info,
+            c_half_info,
         ),
         "('regime1_sweep', 0,",
         "violated_r1_sweep_live_propagation",
@@ -3836,10 +3916,44 @@ def test_planted_failures(ctx):
         "violated_usable_margin",
     )
 
-    print("PASS: test_planted_failures (41 real-mutation controls)")
+    print("PASS: test_planted_failures (48 real-mutation controls)")
 
 
-# ---------------------------------------------------------------------------
+
+def verify_bmor(stop=415 * 10**18, shift=35):
+    """Extreme arguments of t/log(t) on each side of the change in A."""
+    d = D_CUT
+    need(d // 2 > 8 * 10**9 and stop > 2*d, "bmor_range")
+    need(shift > 2*17, "bmor_shift")
+    need(221 == 13*17 and 192 == 12*16, "bmor_phi")
+
+    def f(t):
+        return iv_div(iv_int(t), iv_log_int(t))
+
+    for width, a, b, lower, upper in (
+        (d//2-shift, d, 2*d-shift, 10416 * 10**12, 336 * 10**12),
+        (d-shift, stop-d, stop-shift, 20833 * 10**12, 20716 * 10**12),
+    ):
+        err = iv_div(iv_add(f(a), f(b)), iv_int(840))
+        need(width > 192*lower and lower > upper, "bmor_main")
+        need(err[1] < upper*S, ("bmor_error", b))
+
+
+def verify_helfgott(coeff=2443, bad_count=8):
+    n = 10**27
+    log_n = F(6217, 100)
+    lo, hi = iv_log_int(n)
+    need(3*S < lo <= hi < log_n*S, "helfgott_log")
+    c = F(165, 100)
+    need(F(1079955, 10**6)**2 * F(1414, 1000) < c, "helfgott_norms")
+    main_per_n = F(coeff*n, 10**7)
+    bad_per_n = 3*c*(2*F(iv_log_int(221)[1], S)*log_n + log_n**2)
+    need(main_per_n > 10**19 * bad_per_n, "weighted_margin")
+    need(2*bad_count > 2*6+3 and main_per_n > 77*10**15 * bad_count*c*log_n**3,
+         "count_margin")
+
+
+
 # 11. Top-level driver (default -> FINITE_ONLY; --self-test -> PLANTS_CAUGHT)
 # ---------------------------------------------------------------------------
 
@@ -3862,6 +3976,9 @@ def run_clean_checks():
         ")",
     )
 
+    verify_bmor()
+    verify_helfgott()
+    print("PASS: BMOR (2 ranges), Helfgott (>10^19 weighted, >7.7*10^16 unweighted)")
     verify_ramanujan_sums(pi_iv=pi_iv)
     print("PASS: verify_ramanujan_sums")
 
@@ -3873,6 +3990,7 @@ def run_clean_checks():
 
     zero_info = verify_platt_trudgian_and_zero_sums(scale, rodrigues, pi_iv=pi_iv, gamma_iv=gamma_iv)
     print("PASS: verify_platt_trudgian_and_zero_sums")
+    print("PASS: 28 parity cells (small < 0.000122, full < 0.00133)")
 
     lambda_info = verify_lambda_harmonic_bound(gamma_iv=gamma_iv, pi_iv=pi_iv)
     print("PASS: verify_lambda_harmonic_bound")
@@ -3888,6 +4006,7 @@ def run_clean_checks():
 
     c25_info = verify_c_two_fifths(gamma_iv=gamma_iv)
     print("PASS: verify_c_two_fifths")
+    print("PASS: 16 printed Case B rows (maxima < 0.58609818 and 0.37732255)")
 
     r1_t1_info = verify_regime1_type1_and_bilinear()
     print("PASS: verify_regime1_type1_and_bilinear")
@@ -3896,7 +4015,7 @@ def run_clean_checks():
     r2_cfg = RegimeIIConfig()
 
     r1_bounds = verify_regime1_k2_bound(r1_cfg, scale, ms_info, r1_t1_info)
-    r1_res = verify_regime1_sweep(r1_cfg, r1_bounds, r1_t1_info, zero_info, rest_info)
+    r1_res = verify_regime1_sweep(r1_cfg, r1_bounds, r1_t1_info, zero_info, rest_info, c_half_info)
     print("PASS: verify_regime1_sweep")
 
     near_t1_info = verify_regime2_near_type1(pi_iv=pi_iv)

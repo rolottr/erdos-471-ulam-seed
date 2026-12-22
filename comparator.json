@@ -9,7 +9,10 @@
     "Erdos471.base_40000_complete",
     "Erdos471.unit_classes_663",
     "Erdos471.crt_goldbach_reduction",
-    "Erdos471.erdos_471_ulam_seed_conditional"
+    "Erdos471.erdos_471_ulam_seed_conditional",
+    "Erdos471.distinct_outside_2_13_17_of_odd_triple_count",
+    "Erdos471.crt_high_step_mod_221",
+    "Erdos471.erdos_471_ulam_seed_from_published_interfaces"
   ],
   "permitted_axioms": [
     "propext",

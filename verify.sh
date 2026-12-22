@@ -21,21 +21,19 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== elaborating Challenge.lean (exactly eight deliberate sorry warnings, nothing else)"
+echo "== elaborating Challenge.lean (eleven deliberate statement holes checked by #guard_msgs)"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 cat "$tmp/challenge.log"
 [ "$rc" -eq 0 ] || { echo "FAIL: Challenge.lean did not elaborate (exit $rc)"; exit 1; }
-n_sorry="$(grep -cE "declaration uses .sorry." "$tmp/challenge.log" || true)"
-[ "$n_sorry" -eq 8 ] || { echo "FAIL: expected 8 sorry warnings in Challenge.lean, found $n_sorry"; exit 1; }
-if grep -E "error|warning" "$tmp/challenge.log" | grep -Ev "declaration uses .sorry." | grep -q .; then
+if grep -Eq "error|warning" "$tmp/challenge.log"; then
   echo "FAIL: unexpected diagnostics in Challenge.lean"
   exit 1
 fi
-echo "PASS: Challenge.lean elaborates with exactly the eight statement holes"
+echo "PASS: Challenge.lean elaborates with exactly the eleven statement holes"
 
-echo "== building Lean modules (single-threaded, sequential)"
-for mod in Erdos471.Defs Erdos471.Primality Erdos471.Base40000 Erdos471.UnitClasses663 Erdos471.CRTReduction Erdos471.UlamSeed Erdos471 Solution; do
+echo "== building Lean modules (sequential targets)"
+for mod in Erdos471.Defs Erdos471.Primality Erdos471.Base40000 Erdos471.UnitClasses663 Erdos471.CRTReduction Erdos471.UlamSeed Erdos471.HelfgottBridge Erdos471 Solution; do
   LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build "$mod"
 done
 
@@ -48,7 +46,7 @@ if grep -E "error|warning|sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" "$tmp/
   echo "FAIL: unexpected diagnostic or non-standard axiom in scripts/check_axioms.lean"
   exit 1
 fi
-echo "PASS: scripts/check_axioms.lean kernel-checked all eight headline statements on standard axioms only"
+echo "PASS: scripts/check_axioms.lean kernel-checked all eleven headline statements on standard axioms only"
 
 echo "== running Lean 4 gate (source scan, leanchecker kernel replay, out-of-band axiom audit)"
 python3 -B scripts/lean_gate.py \
@@ -60,6 +58,7 @@ python3 -B scripts/lean_gate.py \
   --module Erdos471.UnitClasses663 \
   --module Erdos471.CRTReduction \
   --module Erdos471.UlamSeed \
+  --module Erdos471.HelfgottBridge \
   --module Solution \
   --theorem Erdos471.subset_step \
   --theorem Erdos471.stage_one_exact_thm \
@@ -114,6 +113,12 @@ python3 -B scripts/lean_gate.py \
   --theorem Erdos471.base_40000_complete \
   --theorem Erdos471.unit_classes_663 \
   --theorem Erdos471.crt_goldbach_reduction \
-  --theorem Erdos471.erdos_471_ulam_seed_conditional
+  --theorem Erdos471.erdos_471_ulam_seed_conditional \
+  --theorem Erdos471.distinct_outside_2_13_17_of_odd_triple_count_thm \
+  --theorem Erdos471.crt_high_step_mod_221_thm \
+  --theorem Erdos471.erdos_471_ulam_seed_from_published_interfaces_thm \
+  --theorem Erdos471.distinct_outside_2_13_17_of_odd_triple_count \
+  --theorem Erdos471.crt_high_step_mod_221 \
+  --theorem Erdos471.erdos_471_ulam_seed_from_published_interfaces
 
 echo "RESULT: PASS"

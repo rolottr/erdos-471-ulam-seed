@@ -2,11 +2,10 @@
 """Check definition and statement identity between Challenge.lean, Solution.lean, and Erdos471/*.lean.
 
 Verifies:
-  1. `step` and `stage` in Challenge.lean match Erdos471/Defs.lean verbatim (stripped of docstrings).
-  2. All eight headline theorems in Challenge.lean, Solution.lean, and their `*_thm` backing
+  1. `step`, `stage` and `oddPrimeTriples` in Challenge.lean match their project sources verbatim (stripped of docstrings).
+  2. All eleven headline theorems in Challenge.lean, Solution.lean, and their `*_thm` backing
      declarations in Erdos471/*.lean have identical statements and `open`/`omit` prefixes.
-  3. Four negative controls (mutated statement, dropped statement, mutated definition, and
-     Challenge/Solution mismatch) are rejected.
+  3. Six negative controls for statements, definitions and interfaces are rejected.
 """
 
 from pathlib import Path
@@ -16,11 +15,15 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 
 DEFINITIONS = {
+    "oddPrimeTriples": "Erdos471/HelfgottBridge.lean",
     "step": "Erdos471/Defs.lean",
     "stage": "Erdos471/Defs.lean",
 }
 
 BACKING = {
+    "distinct_outside_2_13_17_of_odd_triple_count": "Erdos471/HelfgottBridge.lean",
+    "crt_high_step_mod_221": "Erdos471/HelfgottBridge.lean",
+    "erdos_471_ulam_seed_from_published_interfaces": "Erdos471/HelfgottBridge.lean",
     "stage_one_exact": "Erdos471/Defs.lean",
     "excluded_primes": "Erdos471/Defs.lean",
     "stage_monotone": "Erdos471/Defs.lean",
@@ -121,6 +124,16 @@ def main():
     if "--no-controls" in sys.argv:
         return
     controls = [
+        (
+            "a changed triple definition (first coordinate may be 2)",
+            "challenge",
+            lambda t: t.replace("t.1 ≠ 2 ∧", "t.1 ≠ 3 ∧", 1),
+        ),
+        (
+            "a changed middle window (upper endpoint included)",
+            "solution",
+            lambda t: t.replace("N < 10 ^ 27 →", "N ≤ 10 ^ 27 →", 1),
+        ),
         (
             "a changed statement (base_40000_complete cutoff 40000 -> 39999)",
             "challenge",

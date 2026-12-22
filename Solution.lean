@@ -5,7 +5,7 @@ public import Erdos471
 /-!
 # Solution: Erdős Problem #471 — Ulam's Seed Base, CRT Reduction, and Conditional Closure
 
-Proves the eight headline declarations stated in `Challenge.lean` by delegating each one to its
+Proves the eleven headline declarations stated in `Challenge.lean` by delegating each one to its
 corresponding backing declaration in the `Erdos471` modules.
 -/
 
@@ -70,6 +70,50 @@ theorem erdos_471_ulam_seed_conditional
         a + b + c = N) :
     ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card :=
   erdos_471_ulam_seed_conditional_thm h_goldbach h_ternary
+
+/-- Proved by `distinct_outside_2_13_17_of_odd_triple_count_thm` in `Erdos471/HelfgottBridge.lean`. -/
+theorem distinct_outside_2_13_17_of_odd_triple_count (N : ℕ)
+    (hcard : 9 * N < (oddPrimeTriples N).card) :
+    ∃ a b c : ℕ, Nat.Prime a ∧ Nat.Prime b ∧ Nat.Prime c ∧
+      a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
+      a ≠ 2 ∧ a ≠ 13 ∧ a ≠ 17 ∧
+      b ≠ 2 ∧ b ≠ 13 ∧ b ≠ 17 ∧
+      c ≠ 2 ∧ c ≠ 13 ∧ c ≠ 17 ∧
+      a + b + c = N :=
+  distinct_outside_2_13_17_of_odd_triple_count_thm N hcard
+
+/-- Proved by `crt_high_step_mod_221_thm` in `Erdos471/HelfgottBridge.lean`. -/
+theorem crt_high_step_mod_221 {D N : ℕ}
+    (h_goldbach : ∀ d : ℕ, 34 < d → d < D → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r + s = d)
+    (hN_prime : Nat.Prime N) (hN_gt : D < N) (hD_ge : 35 ≤ D)
+    (h_ap : ∃ a : ℕ, Nat.Prime a ∧ max (N - D) (N / 2) < a ∧
+      a ≤ N - 35 ∧ a % 221 = N % 221) :
+    ∃ a r s : ℕ, Nat.Prime a ∧ Nat.Prime r ∧ Nat.Prime s ∧
+      a ≠ r ∧ a ≠ s ∧ r ≠ s ∧
+      a ≠ 2 ∧ a ≠ 13 ∧ a ≠ 17 ∧
+      r ≠ 2 ∧ r ≠ 13 ∧ r ≠ 17 ∧
+      s ≠ 2 ∧ s ≠ 13 ∧ s ≠ 17 ∧
+      a + r + s = N :=
+  crt_high_step_mod_221_thm h_goldbach hN_prime hN_gt hD_ge h_ap
+
+/-- Proved by `erdos_471_ulam_seed_from_published_interfaces_thm` in `Erdos471/HelfgottBridge.lean`. -/
+theorem erdos_471_ulam_seed_from_published_interfaces
+    (h_goldbach : ∀ d : ℕ, 34 < d → d < 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r + s = d)
+    (h_ap_221 : ∀ N : ℕ, 4 * 10 ^ 18 < N → N ≤ 415 * 10 ^ 18 → Nat.Prime N →
+      ∃ a : ℕ, Nat.Prime a ∧ max (N - 4 * 10 ^ 18) (N / 2) < a ∧
+        a ≤ N - 35 ∧ a % 221 = N % 221)
+    (h_mid_window : ∀ N : ℕ, 415 * 10 ^ 18 < N → N < 10 ^ 27 → Nat.Prime N →
+      ∃ a b c : ℕ, Nat.Prime a ∧ Nat.Prime b ∧ Nat.Prime c ∧
+        a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
+        a ≠ 2 ∧ a ≠ 13 ∧ a ≠ 17 ∧
+        b ≠ 2 ∧ b ≠ 13 ∧ b ≠ 17 ∧
+        c ≠ 2 ∧ c ≠ 13 ∧ c ≠ 17 ∧
+        a + b + c = N)
+    (h_helfgott_count : ∀ N : ℕ, 10 ^ 27 ≤ N → Odd N → 9 * N < (oddPrimeTriples N).card) :
+    ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card :=
+  erdos_471_ulam_seed_from_published_interfaces_thm h_goldbach h_ap_221 h_mid_window h_helfgott_count
 
 end Erdos471
 

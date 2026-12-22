@@ -2,8 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Ulam's Seed Prime-Closure Base, CRT Reduction, and Conditional Closure (Erdős Problem #471)"
 type: software
-version: "0.1.0"
-date-released: "2026-12-21"
+version: "0.2.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-471-ulam-seed"
 authors:
@@ -23,6 +22,9 @@ abstract: >-
   Derives the unbounded growth statement ∀ B, ∃ i, B < (stage {3, 5, 7, 11} i).card explicitly
   parameterized by bounded even Goldbach on (21000, 4 * 10^18) and ternary prime representations
   above 4 * 10^18 (no custom axioms, zero sorry in Solution).
+  A second conditional theorem combines bounded Goldbach, a prime in a progression modulo 221,
+  a distinct-triple hypothesis on (415 * 10^18, 10^27), and a lower bound for ordered
+  odd-prime triples from 10^27 onward.
 keywords:
   - Erdős problems
   - Erdős #471
