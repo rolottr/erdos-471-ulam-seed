@@ -8,7 +8,14 @@ project:
     distinct-triple prime sums Q_{i+1} = step Q_i grow without bound, and specifically whether
     Ulam's seed Q_0 = {3, 5, 7, 11} grows without bound, stated as
     Erdos471.erdos_471.variants.ulam_seed in google-deepmind/formal-conjectures at commit
-    e688457d92e4b8e29c5b1d9929df72c01d00191a. Release 0.3.0 adds three theorems to the previous eleven.
+    e688457d92e4b8e29c5b1d9929df72c01d00191a. Unconditionally in Lean 4, the repository
+    verifies that every prime up to 40,000 outside {2, 13, 17} enters the closure
+    (Erdos471.base_40000_complete), exhibits prime representatives in (3, 19000] inside the
+    closure for all 384 unit residue classes modulo 663 (Erdos471.unit_classes_663), and proves
+    the CRT residue-class reductions from bounded even Goldbach modulo 663, 221, 39, and 51
+    (Erdos471.crt_goldbach_reduction, Erdos471.crt_high_step_mod_221,
+    Erdos471.proth_rung_step_mod_39, and Erdos471.proth_rung_step_mod_51). Release 0.3.0 adds
+    three theorems to the previous eleven.
     Erdos471.erdos_471_ulam_seed_from_proth_ladder_28 proves conditional closure in Lean 4.
     The second proof in paper/main.tex combines Oliveira e Silva, Herzog and Pardi (2014,
     Table 4), Bennett et al. (2018, Theorem 1.2), Helfgott (arXiv:1501.05438v2, §14.4)

@@ -1,6 +1,6 @@
 # Erdős Problem #471 — Ulam's seed and the 28-class prime ladder
 
-**Version 0.3.0** (Lean 4 and Mathlib `v4.37.0`, Lean's module system; all fourteen headline theorems are stated in [`Challenge.lean`](Challenge.lean) and proved in [`Solution.lean`](Solution.lean) for Palomar registry comparison).
+**Version 0.3.1** (Lean 4 and Mathlib `v4.37.0`, Lean's module system; all fourteen headline theorems are stated in [`Challenge.lean`](Challenge.lean) and proved in [`Solution.lean`](Solution.lean) for Palomar registry comparison).
 
 [Erdős Problem #471](https://www.erdosproblems.com/471) defines, from a finite set of primes $Q = Q_0$, the iterated sequence $Q_{i+1} = \mathrm{step}(Q_i)$ retaining $Q_i$ and adjoining every prime equal to a sum of three pairwise distinct elements of $Q_i$. The general existential question (`Erdos471.erdos_471`) is known to follow from Vinogradov's three-prime theorem (as noted by Mrazović, Kovač, and Alon). The specific seed question for Ulam's seed $Q_0 = \{3, 5, 7, 11\}$, stated as `Erdos471.erdos_471.variants.ulam_seed` in [`FormalConjectures/ErdosProblems/471.lean`](https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean) (commit `e688457d92e4b8e29c5b1d9929df72c01d00191a`), asks whether
 $$

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Ulam's Seed and the 28-Class Proth Prime Ladder (Erdős Problem #471)"
 type: software
-version: "0.3.0"
+version: "0.3.1"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-471-ulam-seed"
 authors:

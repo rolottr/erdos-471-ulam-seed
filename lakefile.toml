@@ -1,5 +1,5 @@
 name = "erdos471"
-version = "0.2.0"
+version = "0.3.1"
 defaultTargets = ["Erdos471", "Challenge", "Solution"]
 
 [[require]]
