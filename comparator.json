@@ -12,7 +12,10 @@
     "Erdos471.erdos_471_ulam_seed_conditional",
     "Erdos471.distinct_outside_2_13_17_of_odd_triple_count",
     "Erdos471.crt_high_step_mod_221",
-    "Erdos471.erdos_471_ulam_seed_from_published_interfaces"
+    "Erdos471.erdos_471_ulam_seed_from_published_interfaces",
+    "Erdos471.proth_rung_step_mod_39",
+    "Erdos471.proth_rung_step_mod_51",
+    "Erdos471.erdos_471_ulam_seed_from_proth_ladder_28"
   ],
   "permitted_axioms": [
     "propext",

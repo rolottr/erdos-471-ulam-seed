@@ -3,9 +3,9 @@
 
 Verifies:
   1. `step`, `stage` and `oddPrimeTriples` in Challenge.lean match their project sources verbatim (stripped of docstrings).
-  2. All eleven headline theorems in Challenge.lean, Solution.lean, and their `*_thm` backing
+  2. All fourteen headline theorems in Challenge.lean, Solution.lean, and their `*_thm` backing
      declarations in Erdos471/*.lean have identical statements and `open`/`omit` prefixes.
-  3. Six negative controls for statements, definitions and interfaces are rejected.
+  3. Eight negative controls for statements, definitions and interfaces are rejected.
 """
 
 from pathlib import Path
@@ -24,6 +24,9 @@ BACKING = {
     "distinct_outside_2_13_17_of_odd_triple_count": "Erdos471/HelfgottBridge.lean",
     "crt_high_step_mod_221": "Erdos471/HelfgottBridge.lean",
     "erdos_471_ulam_seed_from_published_interfaces": "Erdos471/HelfgottBridge.lean",
+    "proth_rung_step_mod_39": "Erdos471/ProthCover.lean",
+    "proth_rung_step_mod_51": "Erdos471/ProthCover.lean",
+    "erdos_471_ulam_seed_from_proth_ladder_28": "Erdos471/ProthCover.lean",
     "stage_one_exact": "Erdos471/Defs.lean",
     "excluded_primes": "Erdos471/Defs.lean",
     "stage_monotone": "Erdos471/Defs.lean",
@@ -124,6 +127,16 @@ def main():
     if "--no-controls" in sys.argv:
         return
     controls = [
+        (
+            "a changed ladder class (modulo 39)",
+            "challenge",
+            lambda t: t.replace("a % 3 = 2 ∧ a % 13 = r", "a % 3 = 1 ∧ a % 13 = r", 1),
+        ),
+        (
+            "a relaxed Goldbach bound",
+            "solution",
+            lambda t: t.replace("r ≤ 9781", "r ≤ 9782", 1),
+        ),
         (
             "a changed triple definition (first coordinate may be 2)",
             "challenge",

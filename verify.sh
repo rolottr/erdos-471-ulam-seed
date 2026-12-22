@@ -21,7 +21,7 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== elaborating Challenge.lean (eleven deliberate statement holes checked by #guard_msgs)"
+echo "== elaborating Challenge.lean (fourteen deliberate statement holes checked by #guard_msgs)"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 cat "$tmp/challenge.log"
@@ -30,10 +30,10 @@ if grep -Eq "error|warning" "$tmp/challenge.log"; then
   echo "FAIL: unexpected diagnostics in Challenge.lean"
   exit 1
 fi
-echo "PASS: Challenge.lean elaborates with exactly the eleven statement holes"
+echo "PASS: Challenge.lean elaborates with exactly the fourteen statement holes"
 
 echo "== building Lean modules (sequential targets)"
-for mod in Erdos471.Defs Erdos471.Primality Erdos471.Base40000 Erdos471.UnitClasses663 Erdos471.CRTReduction Erdos471.UlamSeed Erdos471.HelfgottBridge Erdos471 Solution; do
+for mod in Erdos471.Defs Erdos471.Primality Erdos471.Base40000 Erdos471.UnitClasses663 Erdos471.CRTReduction Erdos471.UlamSeed Erdos471.HelfgottBridge Erdos471.ProthCover Erdos471 Solution; do
   LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build "$mod"
 done
 
@@ -46,7 +46,7 @@ if grep -E "error|warning|sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" "$tmp/
   echo "FAIL: unexpected diagnostic or non-standard axiom in scripts/check_axioms.lean"
   exit 1
 fi
-echo "PASS: scripts/check_axioms.lean kernel-checked all eleven headline statements on standard axioms only"
+echo "PASS: scripts/check_axioms.lean kernel-checked all fourteen headline statements on standard axioms only"
 
 echo "== running Lean 4 gate (source scan, leanchecker kernel replay, out-of-band axiom audit)"
 python3 -B scripts/lean_gate.py \
@@ -59,6 +59,7 @@ python3 -B scripts/lean_gate.py \
   --module Erdos471.CRTReduction \
   --module Erdos471.UlamSeed \
   --module Erdos471.HelfgottBridge \
+  --module Erdos471.ProthCover \
   --module Solution \
   --theorem Erdos471.subset_step \
   --theorem Erdos471.stage_one_exact_thm \
@@ -119,6 +120,12 @@ python3 -B scripts/lean_gate.py \
   --theorem Erdos471.erdos_471_ulam_seed_from_published_interfaces_thm \
   --theorem Erdos471.distinct_outside_2_13_17_of_odd_triple_count \
   --theorem Erdos471.crt_high_step_mod_221 \
-  --theorem Erdos471.erdos_471_ulam_seed_from_published_interfaces
+  --theorem Erdos471.erdos_471_ulam_seed_from_published_interfaces \
+  --theorem Erdos471.proth_rung_step_mod_39_thm \
+  --theorem Erdos471.proth_rung_step_mod_39 \
+  --theorem Erdos471.proth_rung_step_mod_51_thm \
+  --theorem Erdos471.proth_rung_step_mod_51 \
+  --theorem Erdos471.erdos_471_ulam_seed_from_proth_ladder_28_thm \
+  --theorem Erdos471.erdos_471_ulam_seed_from_proth_ladder_28
 
 echo "RESULT: PASS"

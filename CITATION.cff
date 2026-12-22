@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "Ulam's Seed Prime-Closure Base, CRT Reduction, and Conditional Closure (Erdős Problem #471)"
+title: "Ulam's Seed and the 28-Class Proth Prime Ladder (Erdős Problem #471)"
 type: software
-version: "0.2.0"
+version: "0.3.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-471-ulam-seed"
 authors:
@@ -11,20 +11,14 @@ authors:
     email: "nmartini.dev@gmail.com"
     alias: "rolottr"
 abstract: >-
-  Lean 4 kernel-verified formalization of the finite combinatorial base through 40000, the
-  384-class modulo-663 CRT reduction, and the conditional closure of Erdős Problem #471 for Ulam's
-  seed Q_0 = {3, 5, 7, 11} (matching Erdos471.erdos_471.variants.ulam_seed in
-  google-deepmind/formal-conjectures). Proves unconditionally in Lean 4 that stage {3, 5, 7, 11} 1
-  = {3, 5, 7, 11, 19, 23}, that 2, 13, and 17 never enter any stage, that every prime p <= 40000
-  outside {2, 13, 17} lies in both stage {3, 5, 7, 11} p and stage {3, 5, 7, 11} 40000, that all
-  384 unit residue classes modulo 663 have prime representatives in (3, 19000] already in the closure,
-  and that bare bounded even Goldbach on (21000, D) extends coverage to all eligible primes p <= D.
-  Derives the unbounded growth statement ∀ B, ∃ i, B < (stage {3, 5, 7, 11} i).card explicitly
-  parameterized by bounded even Goldbach on (21000, 4 * 10^18) and ternary prime representations
-  above 4 * 10^18 (no custom axioms, zero sorry in Solution).
-  A second conditional theorem combines bounded Goldbach, a prime in a progression modulo 221,
-  a distinct-triple hypothesis on (415 * 10^18, 10^27), and a lower bound for ordered
-  odd-prime triples from 10^27 onward.
+  The proof of unbounded growth from Ulam's prime seed {3, 5, 7, 11} combines a
+  finite base through 40000, a CRT reduction and two independent arguments above
+  4 * 10^18. The new argument bypasses the paper's direct circle-method estimates
+  using Oliveira e Silva, Herzog and Pardi (2014, Table 4), Bennett et al. (2018,
+  Theorem 1.2), Helfgott (arXiv:1501.05438v2, §14.4) and 28 prime ladders with
+  7,041,767,591 Proth primes, zero exceptions and maximum gap 3,999,999,662,349,090,816.
+  Lean 4 proves Erdos471.erdos_471_ulam_seed_from_proth_ladder_28 conditional on
+  these external inputs. The software includes the generator and 7,084 checkpoints.
 keywords:
   - Erdős problems
   - Erdős #471

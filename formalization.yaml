@@ -2,17 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "Ulam's Seed Prime-Closure Base, CRT Reduction, and Conditional Closure (Erdős Problem #471)"
+  name: "Ulam's Seed and the 28-Class Proth Prime Ladder (Erdős Problem #471)"
   description: >-
     Erdős Problem #471 asks whether there exists a finite set of primes Q_0 whose iterated
     distinct-triple prime sums Q_{i+1} = step Q_i grow without bound, and specifically whether
     Ulam's seed Q_0 = {3, 5, 7, 11} grows without bound, stated as
     Erdos471.erdos_471.variants.ulam_seed in google-deepmind/formal-conjectures at commit
-    e688457d92e4b8e29c5b1d9929df72c01d00191a. Release 0.2.0 preserves the original eight
-    headline statements and adds three more. Lean 4 v4.37.0 checks the finite counting
-    deduction, the mod-221 step and the conditional closure theorem that combines them.
-    The latter needs direct distinct-prime triples only on the 6.38-decade window
-    (415 * 10^18, 10^27). Four external inputs remain explicit theorem parameters.
+    e688457d92e4b8e29c5b1d9929df72c01d00191a. Release 0.3.0 adds three theorems to the previous eleven.
+    Erdos471.erdos_471_ulam_seed_from_proth_ladder_28 proves conditional closure in Lean 4.
+    The second proof in paper/main.tex combines Oliveira e Silva, Herzog and Pardi (2014,
+    Table 4), Bennett et al. (2018, Theorem 1.2), Helfgott (arXiv:1501.05438v2, §14.4)
+    and the computation in proth_ladder/. It bypasses the direct circle-method estimates
+    of Sections 3–7. The published results and computation are external to Lean.
   authors:
     - "Nicolas Fernando Martini"
   responsible_maintainers:
@@ -28,9 +29,9 @@ sources:
   - title: "Ulam's seed prime-closure base through 40000, modulo-663 CRT reduction, and conditional closure: the Lean 4 formalization in this repository"
     type: "original-proof"
     relationship: "other"
-    location: "README.md, Erdos471.lean, Erdos471/Defs.lean, Erdos471/Primality.lean, Erdos471/Base40000.lean, Erdos471/UnitClasses663.lean, Erdos471/CRTReduction.lean, Erdos471/UlamSeed.lean, Erdos471/HelfgottBridge.lean, Challenge.lean, Solution.lean"
+    location: "README.md, Erdos471.lean, Erdos471/Defs.lean, Erdos471/Primality.lean, Erdos471/Base40000.lean, Erdos471/UnitClasses663.lean, Erdos471/CRTReduction.lean, Erdos471/UlamSeed.lean, Erdos471/HelfgottBridge.lean, Erdos471/ProthCover.lean, Challenge.lean, Solution.lean"
     note: >-
-      All eleven compared headline theorems are stated in Challenge.lean and proved in Solution.lean
+      All fourteen compared headline theorems are stated in Challenge.lean and proved in Solution.lean
       over backing declarations in Erdos471/. Unconditional Lean 4 results: exact stage 1,
       exclusion of {2, 13, 17} at all stages via a prime/oddness invariant, stage monotonicity and
       triple-sum admission, complete base coverage through 40000 using a 69-prime small-base chain,
@@ -45,12 +46,13 @@ sources:
       h_goldbach up to 4 * 10^18 are external to this Lean proof and are not asserted as axioms.
       HelfgottBridge.lean proves the finite exclusion bound and the high step modulo 221.
       It also derives the same upstream target from the four inputs listed under status.
+      ProthCover.lean derives the two rung steps and the 28-class closure implication.
       A prior-work check on 21 December 2026 across erdosproblems.com, google-deepmind/formal-conjectures,
       the Palomar Registry, GitHub, arXiv, and Zenodo noted that the existential variant erdos_471
       is marked proved (via Vinogradov's theorem, as noted by Mrazović, Kovač, and Alon) and has
       existing GitHub Lean formalizations for the existential statement, while the specific Ulam
       seed variant erdos_471.variants.ulam_seed was then tagged open in formal-conjectures.
-      The previous release was subsequently registered as PALOMAR-2026-12-21-000132 v1.
+      Release 0.1.0 was subsequently registered as PALOMAR-2026-12-21-000132 v1.
       None of the third-party repositories was checked by us.
   - title: "Erdős Problem #471"
     contributors:
@@ -103,7 +105,8 @@ sources:
     note: >-
       Math. Comp. 83 (2014), 2033-2060. Supplies the empirical verification of bare bounded even
       Goldbach on (34, 4 * 10^18), which also covers the original (21000, 4 * 10^18) input.
-      This verification is external to Lean.
+      Table 4 on page 2043 records a maximum least prime summand of 9781 through
+      4 * 10^18 inclusive, supplying h_goldbach_min. This verification is external to Lean.
   - title: "The ternary Goldbach problem"
     contributors:
       - name: "Harald Andrés Helfgott"
@@ -203,16 +206,21 @@ related_formalizations:
 
 status:
   scope: >-
-    Eleven headline theorems are compared between Challenge.lean and Solution.lean.
-    The eleven specification holes in Challenge.lean are checked with #guard_msgs.
+    Fourteen headline theorems are compared between Challenge.lean and Solution.lean.
+    The fourteen specification holes in Challenge.lean are checked with #guard_msgs.
     Solution.lean and its imports use only standard axioms and contain no proof holes.
-    Both closure theorems prove the upstream conclusion ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card
+    All three closure theorems prove the upstream conclusion ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card
     conditionally. The original theorem takes bounded Goldbach and ternary representations
     above 4 * 10^18. Erdos471.erdos_471_ulam_seed_from_published_interfaces takes bare
     even Goldbach on (34, 4 * 10^18), a prime in the specified residue class and interval
     for primes in (4 * 10^18, 415 * 10^18], a distinct prime triple outside {2, 13, 17}
     for primes in (415 * 10^18, 10^27), and more than 9 * N ordered odd-prime triples
-    for every odd N >= 10^27. The four inputs are not proved here.
+    for every odd N >= 10^27. Erdos471.erdos_471_ulam_seed_from_proth_ladder_28
+    keeps the progression and count hypotheses. It requires Goldbach through 4 * 10^18
+    inclusive with one summand at most 9781 for even d >= 20000, and a prime a with
+    20000 < N - a <= 4 * 10^18 in each of 12 classes modulo 39 and 16 modulo 51 for
+    every integer 415 * 10^18 < N < 10^27 in place of the middle triple hypothesis.
+    These inputs remain explicit parameters outside the formal proof.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -250,8 +258,9 @@ fidelity:
     prime N > 4 * 10^18) as explicit theorem parameters rather than proving them inside Lean or
     postulating them as axioms. Everything up through base coverage to 40000, all 384 unit residue
     classes modulo 663, exclusion of {2, 13, 17}, the algebraic CRT reduction, strong induction,
-    and Euclid's infinitude of primes is proved unconditionally in Lean 4. The additional route in
-    HelfgottBridge.lean uses the explicit inputs in status.scope and has the same conclusion.
+    and Euclid's infinitude of primes is proved unconditionally in Lean 4. The additional routes in
+    HelfgottBridge.lean and ProthCover.lean use the explicit inputs in status.scope
+    and have the same conclusion.
 
 review:
   status: "self-assessed"
@@ -262,6 +271,9 @@ review:
     reproducibility (scripts/gen_tables.py --check), and lake comparator against Challenge.lean and
     Solution.lean. The companion script scripts/verify_471.py checks selected finite calculations
     in paper/main.tex and includes a 48-mutation self-test. The analytic proof is external to Lean.
+    The 28 ladders record 7,041,767,591 Proth primes, zero exceptions and maximum gap
+    3,999,999,662,349,090,816. Python checked all 7,084 saved witnesses and C replayed
+    two segments per class. These checks cover a sample of the full computation.
 
 alignment:
   namespace: "Erdos471"
@@ -373,6 +385,30 @@ alignment:
     - source: "Backing theorem of Erdos471.erdos_471_ulam_seed_from_published_interfaces"
       lean: "Erdos471.erdos_471_ulam_seed_from_published_interfaces_thm"
       module: "Erdos471.HelfgottBridge"
+      status: "proved"
+    - source: "A prime rung modulo 39 and bounded least Goldbach summand yield an eligible triple"
+      lean: "Erdos471.proth_rung_step_mod_39"
+      module: "Solution"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.proth_rung_step_mod_39"
+      lean: "Erdos471.proth_rung_step_mod_39_thm"
+      module: "Erdos471.ProthCover"
+      status: "proved"
+    - source: "A prime rung modulo 51 and bounded least Goldbach summand yield an eligible triple"
+      lean: "Erdos471.proth_rung_step_mod_51"
+      module: "Solution"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.proth_rung_step_mod_51"
+      lean: "Erdos471.proth_rung_step_mod_51_thm"
+      module: "Erdos471.ProthCover"
+      status: "proved"
+    - source: "Unbounded growth of Ulam's seed under the 28-class ladder and three published inputs"
+      lean: "Erdos471.erdos_471_ulam_seed_from_proth_ladder_28"
+      module: "Solution"
+      status: "proved"
+    - source: "Backing theorem of Erdos471.erdos_471_ulam_seed_from_proth_ladder_28"
+      lean: "Erdos471.erdos_471_ulam_seed_from_proth_ladder_28_thm"
+      module: "Erdos471.ProthCover"
       status: "proved"
 
 acknowledgements: >-

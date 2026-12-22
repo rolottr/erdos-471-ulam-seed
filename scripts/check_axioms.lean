@@ -5,7 +5,7 @@ public import Solution
 /-!
 # Kernel Type-Check and Axiom Report for `Solution`
 
-Verifies via kernel-checked `private example` declarations that all eleven public theorems in
+Verifies via kernel-checked `private example` declarations that all fourteen public theorems in
 `Solution` have their exact intended types, and prints the axioms each theorem reaches.
 Run with `lake env lean scripts/check_axioms.lean`.
 -/
@@ -106,6 +106,49 @@ private example
     ∀ B : ℕ, ∃ i : ℕ, B < (Erdos471.stage {3, 5, 7, 11} i).card :=
   Erdos471.erdos_471_ulam_seed_from_published_interfaces h_goldbach h_ap_221 h_mid_window h_helfgott_count
 
+private example {N a : ℕ}
+    (h_goldbach_min : ∀ d : ℕ, 20000 ≤ d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r ≤ 9781 ∧ r + s = d)
+    (hN_prime : Nat.Prime N) (hN_gt : 415 * 10 ^ 18 < N)
+    (ha_prime : Nat.Prime a) (ha_lo : 20000 < N - a) (ha_hi : N - a ≤ 4 * 10 ^ 18)
+    (hN3 : N % 3 = 1) (ha3 : a % 3 = 2) (ha13 : a % 13 = N % 13) :
+    ∃ p r s : ℕ, Nat.Prime p ∧ Nat.Prime r ∧ Nat.Prime s ∧
+      p ≠ r ∧ p ≠ s ∧ r ≠ s ∧
+      p ≠ 2 ∧ p ≠ 13 ∧ p ≠ 17 ∧
+      r ≠ 2 ∧ r ≠ 13 ∧ r ≠ 17 ∧
+      s ≠ 2 ∧ s ≠ 13 ∧ s ≠ 17 ∧
+      p + r + s = N :=
+  Erdos471.proth_rung_step_mod_39 h_goldbach_min hN_prime hN_gt ha_prime ha_lo ha_hi hN3 ha3 ha13
+
+private example {N a : ℕ}
+    (h_goldbach_min : ∀ d : ℕ, 20000 ≤ d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r ≤ 9781 ∧ r + s = d)
+    (hN_prime : Nat.Prime N) (hN_gt : 415 * 10 ^ 18 < N)
+    (ha_prime : Nat.Prime a) (ha_lo : 20000 < N - a) (ha_hi : N - a ≤ 4 * 10 ^ 18)
+    (hN3 : N % 3 = 2) (ha3 : a % 3 = 1) (ha17 : a % 17 = N % 17) :
+    ∃ p r s : ℕ, Nat.Prime p ∧ Nat.Prime r ∧ Nat.Prime s ∧
+      p ≠ r ∧ p ≠ s ∧ r ≠ s ∧
+      p ≠ 2 ∧ p ≠ 13 ∧ p ≠ 17 ∧
+      r ≠ 2 ∧ r ≠ 13 ∧ r ≠ 17 ∧
+      s ≠ 2 ∧ s ≠ 13 ∧ s ≠ 17 ∧
+      p + r + s = N :=
+  Erdos471.proth_rung_step_mod_51 h_goldbach_min hN_prime hN_gt ha_prime ha_lo ha_hi hN3 ha3 ha17
+
+private example
+    (h_goldbach_min : ∀ d : ℕ, 34 < d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ (20000 ≤ d → r ≤ 9781) ∧ r + s = d)
+    (h_ap_221 : ∀ N : ℕ, 4 * 10 ^ 18 < N → N ≤ 415 * 10 ^ 18 → Nat.Prime N →
+      ∃ a : ℕ, Nat.Prime a ∧ max (N - 4 * 10 ^ 18) (N / 2) < a ∧
+        a ≤ N - 35 ∧ a % 221 = N % 221)
+    (h_proth_ladder : ∀ N : ℕ, 415 * 10 ^ 18 < N → N < 10 ^ 27 →
+      (∀ r : ℕ, 0 < r → r < 13 → ∃ a : ℕ, Nat.Prime a ∧
+        20000 < N - a ∧ N - a ≤ 4 * 10 ^ 18 ∧ a % 3 = 2 ∧ a % 13 = r) ∧
+      (∀ r : ℕ, 0 < r → r < 17 → ∃ a : ℕ, Nat.Prime a ∧
+        20000 < N - a ∧ N - a ≤ 4 * 10 ^ 18 ∧ a % 3 = 1 ∧ a % 17 = r))
+    (h_helfgott_count : ∀ N : ℕ, 10 ^ 27 ≤ N → Odd N → 9 * N < (Erdos471.oddPrimeTriples N).card) :
+    ∀ B : ℕ, ∃ i : ℕ, B < (Erdos471.stage {3, 5, 7, 11} i).card :=
+  Erdos471.erdos_471_ulam_seed_from_proth_ladder_28 h_goldbach_min h_ap_221 h_proth_ladder h_helfgott_count
+
 #print axioms Erdos471.stage_one_exact
 #print axioms Erdos471.excluded_primes
 #print axioms Erdos471.stage_monotone
@@ -117,5 +160,8 @@ private example
 #print axioms Erdos471.distinct_outside_2_13_17_of_odd_triple_count
 #print axioms Erdos471.crt_high_step_mod_221
 #print axioms Erdos471.erdos_471_ulam_seed_from_published_interfaces
+#print axioms Erdos471.proth_rung_step_mod_39
+#print axioms Erdos471.proth_rung_step_mod_51
+#print axioms Erdos471.erdos_471_ulam_seed_from_proth_ladder_28
 
 end

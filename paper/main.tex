@@ -63,7 +63,7 @@
 \title[Unbounded Prime Growth from Ulam's Seed]{Unbounded Prime Growth from Ulam's Seed $\{3, 5, 7, 11\}$}
 \author{Nicolas Fernando Martini}
 \email{nmartini.dev@gmail.com}
-\date{December 22, 2026 (v0.2.0)}
+\date{December 22, 2026 (v0.3.0)}
 \subjclass[2020]{Primary 11P32; Secondary 11N05, 11L20, 11B83}
 \keywords{Erd\H{o}s Problem \#471, Ulam's prime-closure seed, ternary Goldbach problem, circle method, Dirichlet $L$-functions, explicit prime bounds}
 
@@ -73,6 +73,7 @@
 Starting from a finite set $Q_0$ of primes, recursively form $Q_{i+1}$ by retaining $Q_i$ and adjoining every prime expressible as $a + b + c$ with $a, b, c \in Q_i$ pairwise distinct. While the existential question of Erd\H{o}s Problem~\#471---whether some finite prime seed generates infinitely many primes---was settled by Mrazovi\'c--Kova\v{c} and independently by Alon, Ulam's original fixed-seed question for $Q_0 = \{3, 5, 7, 11\}$ requires an explicit bridge between finite base coverage and an analytic ternary representation threshold.
 
 We resolve Ulam's fixed-seed problem: for $Q_0 = \{3, 5, 7, 11\}$, every prime $p \notin \{2, 13, 17\}$ satisfies $p \in Q_p$, whereas $2, 13, 17 \notin Q_i$ for all $i \ge 0$; in particular, $|Q_i| \to \infty$. Up to $D = 4 \cdot 10^{18}$, an explicit sieve base through $40000$ covers all $384$ unit residue classes modulo $663 = 3 \cdot 13 \cdot 17$ and reduces every prime $40000 < p \le D$ to bare bounded even Goldbach via a congruence shift that rules out $2, 13, 17$ and repeated summands. Above $D$, we establish a uniform positive ternary prime-triple weight inequality for every prime $N > D$ directly from the circle method, using compactly supported $C^{15}$ and $C^{23}$ weights at scale $x = \frac{160}{437}N$, conductor-dependent major arcs through $400000$, principal-component projection, a diagonalized divisor mean-square estimate, an unconditional signed-cancellation Type~I theorem uniform as $\log x \to \infty$, compressed-parity and extra-translate bilinear bounds, and a primitive-conductor energy lift across two strictly overlapping logarithmic regimes. The direct argument uses five published numerical inputs---Oliveira e Silva--Herzog--Pardi (2014), Platt--Trudgian (2021), Platt (2016), Ramar\'e (1995, Lemma~3.5(1)), and Montgomery--Vaughan (1973, Lemma~7)---together with finite combinatorial and pure-integer outward-interval arithmetic verifications.
+A second proof combines published estimates with an elementary computation of prime ladders in 28 residue classes, bypassing our direct circle-method estimates.
 \end{abstract}
 
 \maketitle
@@ -114,7 +115,7 @@ It is important to distinguish two formulations of Problem~\#471:
 \end{itemize}
 Theorem~\ref{thm:main} and Corollary~\ref{cor:ulam} settle Ulam's fixed-seed problem completely by taking $D = 4 \cdot 10^{18}$ directly as the analytic threshold, with no intermediate Chinese remainder or short-interval propagation blocks above $D$.
 
-Helfgott's weighted estimates \cite{Helfgott2015,Helfgott2014} imply the required distinctness and exclusions above $10^{27}$, and Bennett--Martin--O'Bryant--Rechnitzer \cite[Thm.~1.2]{BMOR} with bounded even Goldbach give a separate proof up to $4.15\cdot10^{20}$ above $D$ (Proposition~\ref{prop:independent}). The intervening interval $(4.15\cdot10^{20},10^{27})$ spans about $6.38$ decades. Helfgott--Platt \cite[\S\S3--4]{HP} cover this interval for ordinary ternary Goldbach. Their bound on gaps between prime rungs supplies a shift $a$ for which $N-a$ is in the binary verification range. It gives neither a prescribed residue of $a$ modulo $221$ nor a choice of several usable shifts. The existence of a partition of $N-a$ alone leaves open a repeated prime or a summand $13$ or $17$.
+Helfgott's weighted estimates \cite{Helfgott2015,Helfgott2014} imply the required distinctness and exclusions above $10^{27}$, and Bennett--Martin--O'Bryant--Rechnitzer \cite[Thm.~1.2]{BMOR} with bounded even Goldbach give a separate proof up to $4.15\cdot10^{20}$ above $D$ (Proposition~\ref{prop:independent}). The intervening interval $(4.15\cdot10^{20},10^{27})$ spans about $6.38$ decades. Helfgott--Platt \cite[\S\S3--4]{HP} cover this interval for ordinary ternary Goldbach. Their bound on gaps between prime rungs supplies a shift $a$ for which $N-a$ is in the binary verification range. It gives neither a prescribed residue of $a$ modulo $221$ nor a choice of several usable shifts. The existence of a partition of $N-a$ alone leaves open a repeated prime or a summand $13$ or $17$. Section~\ref{sec:ladder} resolves both issues by prescribing the rung modulo $39$ or $51$ and using the least Goldbach summand.
 
 Our direct estimate reaches $D$ by using primality of the target to make the truncated singular series about $2.301$, and centering the $C^{15}$ and $C^{23}$ weights to retain over $93.31\%$ of $E$. Projection off the principal component leaves squared energy at most $0.502L$ in units of $Ex$. The verified heights of Platt \cite{Platt2016} and Platt--Trudgian \cite{PlattTrudgian2021} control the major-arc errors and the prime mass entering this estimate. Together with the conductor lift and minor-arc estimates these gains suffice at the binary cutoff.
 
@@ -1593,6 +1594,79 @@ Fixing a forbidden slot and value or an equal pair leaves at most $6N+3\lfloor N
 Both comparisons follow at $10^{27}$ from $\log(10^{27})<62.17$ and persist since $(\log N)^j/N$ decreases for $1\le j\le3$.
 \end{proof}
 
+\clearpage
+\section{Independent elementary Proth prime ladder across
+\texorpdfstring{$(4.15\cdot10^{20},10^{27}]$}{the middle interval}}\label{sec:ladder}
+
+We give a second proof of Theorem~\ref{thm:main} using the base in
+Section~\ref{sec:base} and the two ranges of Proposition~\ref{prop:independent}.
+Only the intervening range remains. Write $X=415\cdot10^{18}$,
+$Y=10^{27}$ and $D=4\cdot10^{18}$.
+
+\begin{proposition}
+Every prime $X<N\le Y$ is a sum of three distinct primes outside
+$\{2,13,17\}$.
+\end{proposition}
+\begin{proof}
+For each of the following residue classes we computed an increasing
+sequence of primes $p_0,\ldots,p_K$ in that class. The counts include
+both endpoints of each sequence.
+\begin{center}
+\begin{tabular}{clrr}
+\toprule
+Modulus & Conditions on the rung $p$ & Classes & Rungs \\
+\midrule
+$39$ & $p\equiv2\pmod 3$, $13\nmid p$ & 12 & $3\,014\,747\,590$ \\
+$51$ & $p\equiv1\pmod 3$, $17\nmid p$ & 16 & $4\,027\,020\,001$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All 28 sequences satisfy
+\[
+ X-D<p_0\le X-20000,\qquad p_K\ge Y,\qquad p_{i+1}-p_i\le D-20000.
+\]
+The largest gap was $3\,999\,999\,662\,349\,090\,816$, with zero exceptions.
+For any integer $X<N\le Y$ and in each class, take the last rung
+$a<N-20000$. Its successor is at least $N-20000$, so
+$20000<d:=N-a\le D$ and $a>N/2$.
+
+Now suppose $N$ is prime. If $N\equiv1\pmod3$, choose the class modulo
+$39$ with $a\equiv N\pmod{13}$. Then $13\mid d-13$ and $3\mid d-17$.
+If $N\equiv2\pmod3$, choose the class modulo $51$ with
+$a\equiv N\pmod{17}$. Then $3\mid d-13$ and $17\mid d-17$.
+The Chinese remainder theorem gives a unique class in either case since
+$N$ is coprime to $663$.
+
+The difference $d$ is even. By the record values for the least Goldbach
+summand in \cite[Table~4, p.~2043]{OliveiraHerzogPardi2014}, write
+$d=r+s$ with primes $r\le9781$ and $s\ge d-9781>9781$.
+Thus $r<s<a$. Parity excludes $r=2$, and the displayed divisibilities
+exclude $r=13,17$ since the corresponding divisor would be proper in $s$.
+This gives the required triple $a,r,s$.
+\end{proof}
+
+\noindent\textbf{Finite computation.}
+Starting at $X-D$, each search takes a step of at most $D-20000$.
+It accepts $p=k2^m+1$ only for odd $0<k<2^m$ and a witness $b$ with
+$b^{(p-1)/2}\equiv-1\pmod p$. Indeed the order of $b$ modulo any prime
+divisor $q$ of $p$ divides $k2^m$ but does not divide $k2^{m-1}$.
+Hence $q\ge 2^m+1>\sqrt p$, proving primality.
+The directory \texttt{proth\_ladder/} in \cite{CompanionRepo} contains
+the generator, the class summaries and $7\,084$ checkpoints at index zero,
+every millionth index and each final index. Each checkpoint records the
+rung and witness, a running SHA-256 digest and restart state, and a block
+digest. Python checks each saved witness independently. Reproducing all
+$7\,041\,767\,591$ proofs and gaps requires full regeneration.
+
+The same induction as in Section~\ref{sec:conclusion} now proves
+Theorem~\ref{thm:main} independently of the direct estimates in
+Sections~3--7. In Lean~4, the theorem
+\texttt{erdos\_471\_ulam\_seed\_from\_proth\_ladder\_28}
+proves unbounded growth given the Goldbach bound, the progression and
+count estimates of Section~8, and the 28 prime-window conditions above.
+The computation and the published inputs remain external to Lean.
+
+\clearpage
 \begin{thebibliography}{99}
 
 \bibitem{BMOR}

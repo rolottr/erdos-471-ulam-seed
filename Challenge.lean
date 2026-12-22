@@ -14,7 +14,7 @@ without bound, and in particular whether Ulam's seed $Q_0 = \{3, 5, 7, 11\}$ gro
 [`FormalConjectures/ErdosProblems/471.lean`](https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean),
 commit `e688457d92e4b8e29c5b1d9929df72c01d00191a`).
 
-This file states the eleven headline results of the repository; each is left as a `sorry` here and
+This file states the fourteen headline results of the repository; each is left as a `sorry` here and
 proved in `Solution.lean`. The definitions `Erdos471.step` and `Erdos471.stage` are copied word for
 word from `Erdos471/Defs.lean` (and from `FormalConjectures/ErdosProblems/471.lean`), so that this
 file depends on Mathlib only.
@@ -32,6 +32,9 @@ file depends on Mathlib only.
 | `Erdos471.distinct_outside_2_13_17_of_odd_triple_count` | Extract a valid triple from more than `9 * N` ordered odd-prime triples |
 | `Erdos471.crt_high_step_mod_221` | Combine a progression prime with bare Goldbach |
 | `Erdos471.erdos_471_ulam_seed_from_published_interfaces` | Conditional closure from four explicit inputs |
+| `Erdos471.proth_rung_step_mod_39` | A rung modulo 39 for primes congruent to 1 modulo 3 |
+| `Erdos471.proth_rung_step_mod_51` | A rung modulo 51 for primes congruent to 2 modulo 3 |
+| `Erdos471.erdos_471_ulam_seed_from_proth_ladder_28` | Conditional closure from 28 ladder classes and the three published inputs |
 
 The new counting definition is copied from `Erdos471/HelfgottBridge.lean`.
 All external number-theoretic inputs are explicit theorem parameters.
@@ -180,6 +183,58 @@ theorem erdos_471_ulam_seed_from_published_interfaces
         b ≠ 2 ∧ b ≠ 13 ∧ b ≠ 17 ∧
         c ≠ 2 ∧ c ≠ 13 ∧ c ≠ 17 ∧
         a + b + c = N)
+    (h_helfgott_count : ∀ N : ℕ, 10 ^ 27 ≤ N → Odd N → 9 * N < (oddPrimeTriples N).card) :
+    ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card := by
+  sorry
+
+/-- warning: declaration uses `sorry` -/
+#guard_msgs in
+/-- A rung modulo 39 for primes congruent to 1 modulo 3. -/
+theorem proth_rung_step_mod_39 {N a : ℕ}
+    (h_goldbach_min : ∀ d : ℕ, 20000 ≤ d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r ≤ 9781 ∧ r + s = d)
+    (hN_prime : Nat.Prime N) (hN_gt : 415 * 10 ^ 18 < N)
+    (ha_prime : Nat.Prime a) (ha_lo : 20000 < N - a) (ha_hi : N - a ≤ 4 * 10 ^ 18)
+    (hN3 : N % 3 = 1) (ha3 : a % 3 = 2) (ha13 : a % 13 = N % 13) :
+    ∃ p r s : ℕ, Nat.Prime p ∧ Nat.Prime r ∧ Nat.Prime s ∧
+      p ≠ r ∧ p ≠ s ∧ r ≠ s ∧
+      p ≠ 2 ∧ p ≠ 13 ∧ p ≠ 17 ∧
+      r ≠ 2 ∧ r ≠ 13 ∧ r ≠ 17 ∧
+      s ≠ 2 ∧ s ≠ 13 ∧ s ≠ 17 ∧
+      p + r + s = N := by
+  sorry
+
+/-- warning: declaration uses `sorry` -/
+#guard_msgs in
+/-- A rung modulo 51 for primes congruent to 2 modulo 3. -/
+theorem proth_rung_step_mod_51 {N a : ℕ}
+    (h_goldbach_min : ∀ d : ℕ, 20000 ≤ d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ r ≤ 9781 ∧ r + s = d)
+    (hN_prime : Nat.Prime N) (hN_gt : 415 * 10 ^ 18 < N)
+    (ha_prime : Nat.Prime a) (ha_lo : 20000 < N - a) (ha_hi : N - a ≤ 4 * 10 ^ 18)
+    (hN3 : N % 3 = 2) (ha3 : a % 3 = 1) (ha17 : a % 17 = N % 17) :
+    ∃ p r s : ℕ, Nat.Prime p ∧ Nat.Prime r ∧ Nat.Prime s ∧
+      p ≠ r ∧ p ≠ s ∧ r ≠ s ∧
+      p ≠ 2 ∧ p ≠ 13 ∧ p ≠ 17 ∧
+      r ≠ 2 ∧ r ≠ 13 ∧ r ≠ 17 ∧
+      s ≠ 2 ∧ s ≠ 13 ∧ s ≠ 17 ∧
+      p + r + s = N := by
+  sorry
+
+/-- warning: declaration uses `sorry` -/
+#guard_msgs in
+/-- Conditional closure from 28 ladder classes and the three published inputs. -/
+theorem erdos_471_ulam_seed_from_proth_ladder_28
+    (h_goldbach_min : ∀ d : ℕ, 34 < d → d ≤ 4 * 10 ^ 18 → Even d →
+      ∃ r s : ℕ, Nat.Prime r ∧ Nat.Prime s ∧ (20000 ≤ d → r ≤ 9781) ∧ r + s = d)
+    (h_ap_221 : ∀ N : ℕ, 4 * 10 ^ 18 < N → N ≤ 415 * 10 ^ 18 → Nat.Prime N →
+      ∃ a : ℕ, Nat.Prime a ∧ max (N - 4 * 10 ^ 18) (N / 2) < a ∧
+        a ≤ N - 35 ∧ a % 221 = N % 221)
+    (h_proth_ladder : ∀ N : ℕ, 415 * 10 ^ 18 < N → N < 10 ^ 27 →
+      (∀ r : ℕ, 0 < r → r < 13 → ∃ a : ℕ, Nat.Prime a ∧
+        20000 < N - a ∧ N - a ≤ 4 * 10 ^ 18 ∧ a % 3 = 2 ∧ a % 13 = r) ∧
+      (∀ r : ℕ, 0 < r → r < 17 → ∃ a : ℕ, Nat.Prime a ∧
+        20000 < N - a ∧ N - a ≤ 4 * 10 ^ 18 ∧ a % 3 = 1 ∧ a % 17 = r))
     (h_helfgott_count : ∀ N : ℕ, 10 ^ 27 ≤ N → Odd N → 9 * N < (oddPrimeTriples N).card) :
     ∀ B : ℕ, ∃ i : ℕ, B < (stage {3, 5, 7, 11} i).card := by
   sorry

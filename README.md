@@ -1,13 +1,28 @@
-# Erdős Problem #471 — Ulam's Seed Base Coverage, CRT Reduction, and Conditional Closure
+# Erdős Problem #471 — Ulam's seed and the 28-class prime ladder
 
-**Version 0.2.0** (Lean 4 and Mathlib `v4.37.0`, Lean's module system; all eleven headline theorems are stated in [`Challenge.lean`](Challenge.lean) and proved in [`Solution.lean`](Solution.lean) for Palomar registry comparison).
+**Version 0.3.0** (Lean 4 and Mathlib `v4.37.0`, Lean's module system; all fourteen headline theorems are stated in [`Challenge.lean`](Challenge.lean) and proved in [`Solution.lean`](Solution.lean) for Palomar registry comparison).
 
 [Erdős Problem #471](https://www.erdosproblems.com/471) defines, from a finite set of primes $Q = Q_0$, the iterated sequence $Q_{i+1} = \mathrm{step}(Q_i)$ retaining $Q_i$ and adjoining every prime equal to a sum of three pairwise distinct elements of $Q_i$. The general existential question (`Erdos471.erdos_471`) is known to follow from Vinogradov's three-prime theorem (as noted by Mrazović, Kovač, and Alon). The specific seed question for Ulam's seed $Q_0 = \{3, 5, 7, 11\}$, stated as `Erdos471.erdos_471.variants.ulam_seed` in [`FormalConjectures/ErdosProblems/471.lean`](https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean) (commit `e688457d92e4b8e29c5b1d9929df72c01d00191a`), asks whether
 $$
 \forall B \in \mathbb{N},\quad \exists i \in \mathbb{N},\quad B < |Q_i|.
 $$
 
-## Honest Scope: What Lean 4 Proves Unconditionally vs. Conditionally
+## Two proofs of unbounded growth
+
+The [paper](paper/main.pdf) proves the stronger statement that each prime $p$ outside $\{2,13,17\}$ belongs to $Q_p$. Both proofs use the same finite base and induction. The new proof in Sections 2, 8 and 9 bypasses all of this paper's circle-method estimates. The elementary [Proth ladder](proth_ladder/) covers the entire middle interval. The upper range still uses Helfgott's published circle-method result. Sections 2–7 retain the independent direct proof.
+
+[ProthCover.lean](Erdos471/ProthCover.lean) proves **`Erdos471.erdos_471_ulam_seed_from_proth_ladder_28`** with four explicit inputs. The published results and the ladder computation supply these inputs outside Lean.
+
+| Input | Evidence |
+|---|---|
+| `h_goldbach_min` | For even $34<d\le D=4\cdot10^{18}$, take a Goldbach pair with smaller prime at most $9781$ when $d\ge20000$. See [Oliveira e Silva, Herzog and Pardi (2014), Table 4](https://doi.org/10.1090/S0025-5718-2013-02787-1). |
+| `h_ap_221` | For primes $D<N\le X=415\cdot10^{18}$, [Bennett, Martin, O’Bryant and Rechnitzer (2018), Theorem 1.2](https://arxiv.org/abs/1802.00085) yields the progression prime used in Section 8. |
+| `h_proth_ladder` | For every integer $X<N<10^{27}$, each of 12 classes modulo 39 and 16 modulo 51 has a prime $a$ with $20000<N-a\le D$. See [Section 9](paper/main.pdf#page=39) and the [28 summaries](proth_ladder/summary.tsv). |
+| `h_helfgott_count` | For odd $N\ge10^{27}$, [Helfgott, arXiv:1501.05438v2, §14.4](https://arxiv.org/pdf/1501.05438v2#page=286) implies more than $9N$ ordered odd-prime triples as shown in Section 8. |
+
+The generator proved **7,041,767,591 Proth primes** with **zero exceptions**. The largest gap was **3,999,999,662,349,090,816**, below $D-20000$. Python checks all 7,084 saved witnesses. The release audit also replayed one million-rung segment and the final segment in every class, matching the recorded primes and SHA-256 digests. Checking every intermediate rung requires a [full replay](proth_ladder/README.md).
+
+## Scope of the Lean formalization
 
 All proofs in [`Solution.lean`](Solution.lean) and [`Erdos471/`](Erdos471/) compile in Lean 4 `v4.37.0` with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and **standard axioms only** (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -47,7 +62,7 @@ All proofs in [`Solution.lean`](Solution.lean) and [`Erdos471/`](Erdos471/) comp
 
 10. **Closure from four inputs (`Erdos471.erdos_471_ulam_seed_from_published_interfaces`)**
 
-    Version 0.2.0 preserves the original eight signatures. The new closure theorem proves the same upstream target using the two reductions in [HelfgottBridge.lean](Erdos471/HelfgottBridge.lean). It needs a direct ternary representation only in the **6.38-decade open window $(4.15\cdot10^{20},10^{27})$**.
+    This closure theorem proves the same upstream target using the two reductions in [HelfgottBridge.lean](Erdos471/HelfgottBridge.lean). It needs a direct ternary representation only in the **6.38-decade open window $(4.15\cdot10^{20},10^{27})$**.
 
 | Explicit input | Required range and conclusion | External basis |
 |---|---|---|
@@ -56,11 +71,15 @@ All proofs in [`Solution.lean`](Solution.lean) and [`Erdos471/`](Erdos471/) comp
 | `h_mid_window` | Each prime $415\cdot10^{18}<N<10^{27}$ has a pairwise distinct prime triple outside $\{2,13,17\}$ summing to $N$. | Bounded circle-method argument and interval verification |
 | `h_helfgott_count` | For every odd $N\ge10^{27}$, the ordered odd-prime count exceeds $9N$. | Consequence of [Helfgott (2015), §14.4, after (14.51)](https://arxiv.org/pdf/1501.05438v2#page=286) |
 
-### External mathematical boundary
+11. **Prime ladders** (`Erdos471.proth_rung_step_mod_39`, `Erdos471.proth_rung_step_mod_51`, `Erdos471.erdos_471_ulam_seed_from_proth_ladder_28`)
 
-The [paper](paper/main.pdf) ([source](paper/main.tex)) gives a direct circle-method argument for every prime $N>D$. Two ranges have **independent double coverage**. Bennett–Martin–O’Bryant–Rechnitzer (BMOR) and bounded Goldbach also cover $D<N\le4.15\cdot10^{20}$, and Helfgott's weighted estimate also covers $N\ge10^{27}$. Only the open interval between these ranges needs the direct argument in the four-input theorem.
+    Each residue rule excludes 13 and 17 as small summands. The bound $9781$ forces distinct Goldbach summands when $N-a>20000$. The closure theorem combines these steps with the other inputs above.
 
-Lean proves the implications from the four inputs. The analytic estimates and the external numerical results remain outside Lean. The paper bounds the number of bad triples by $8N$, while Lean uses the sufficient bound $9N$. Helfgott's estimate gives more than $6.16\cdot10^{17}N$ triples, enough for either bound.
+### Direct proof and external estimates
+
+The [paper](paper/main.pdf) ([source](paper/main.tex)) gives a direct circle-method argument for every prime $N>D$. Section 8 supplies independent bounds on the outer ranges. Bennett–Martin–O’Bryant–Rechnitzer (BMOR) and bounded Goldbach also cover $D<N\le4.15\cdot10^{20}$, and Helfgott's weighted estimate also covers $N\ge10^{27}$. Section 9 supplies the remaining triples for the independent proof.
+
+The analytic estimates and the external numerical results remain outside Lean. The paper bounds the number of bad triples by $8N$, while Lean uses the sufficient bound $9N$. Helfgott's estimate gives more than $6.16\cdot10^{17}N$ triples, enough for either bound.
 
 For primitive conductors $1<d\le400{,}000$, the direct argument uses the **parity-independent Platt bound** $\max(10^8/d,200+37.5\cdot10^6/d)$. It uses the smaller coefficient for both parities.
 
@@ -76,8 +95,8 @@ Additional external references for Goldbach and the analytic argument follow.
 
 | Path | Role |
 |---|---|
-| `Challenge.lean` | Mathlib-only specification: verbatim `Erdos471.step`, `Erdos471.stage`, and `Erdos471.oddPrimeTriples` plus the eleven headline theorems (`sorry`) |
-| `Solution.lean` | Declares all eleven headline theorems in `namespace Erdos471`, proved from the backing `*_thm` declarations |
+| `Challenge.lean` | Mathlib-only specification: verbatim `Erdos471.step`, `Erdos471.stage`, and `Erdos471.oddPrimeTriples` plus the fourteen headline theorems (`sorry`) |
+| `Solution.lean` | Declares all fourteen headline theorems in `namespace Erdos471`, proved from the backing `*_thm` declarations |
 | `Erdos471.lean` | Root library aggregator |
 | `Erdos471/Defs.lean` | Verbatim `step`, `stage`, stage-1 exactness, monotonicity, triple-sum step, and exclusion of `{2, 13, 17}` |
 | `Erdos471/Primality.lean` | Sound and complete computable trial-division primality checker `isPrimeSmall` up to `40000` |
@@ -86,22 +105,25 @@ Additional external references for Goldbach and the analytic argument follow.
 | `Erdos471/CRTReduction.lean` | Exact algebraic CRT reduction (`443 * p mod 663`, all five exclusion cases) and `crt_goldbach_reduction_thm` |
 | `Erdos471/UlamSeed.lean` | Strong induction + Euclid's infinitude of primes yielding `erdos_471_ulam_seed_conditional_thm` |
 | `Erdos471/HelfgottBridge.lean` | Odd-prime counting, mod-221 reduction, and four-input conditional closure |
+| `Erdos471/ProthCover.lean` | Modulo 39 and 51 steps and closure from the 28 prime windows |
+| `proth_ladder/` | C generator, independent Python checker, summaries and checkpoints |
 | `scripts/gen_tables.py` | Deterministic generator and `--check` verifier for `Base40000.lean` and `UnitClasses663.lean` |
-| `scripts/check_statements.py` | Definition/statement identity check (`Challenge` == `Solution` == backing) with six negative controls |
-| `scripts/check_axioms.lean` | Kernel-checked `private example` type checks and `#print axioms` for all eleven public theorems |
+| `scripts/check_statements.py` | Definition/statement identity check (`Challenge` == `Solution` == backing) with eight negative controls |
+| `scripts/check_axioms.lean` | Kernel-checked `private example` type checks and `#print axioms` for all fourteen public theorems |
 | `scripts/lean_gate.py`, `scripts/lean/GateAudit.lean`, `scripts/leanlex.py` | Source scan, `leanchecker` kernel replay, and out-of-band axiom audit |
 | `comparator.json`, `formalization.yaml`, `verify.sh` | Palomar comparator configuration, metadata, and one-command local verification |
 
 ## Verification
 
-Run the paper's finite arithmetic checks and the 48-mutation self-test separately from the Lean suite.
+Check the saved prime witnesses, the paper's finite arithmetic and the 48-mutation self-test separately from the Lean suite.
 
 ```bash
+python3 -O proth_ladder/verify_checkpoints.py
 python3 -O scripts/verify_471.py
 python3 -O scripts/verify_471.py --self-test
 ```
 
-The [verifier](scripts/verify_471.py) checks the finite witnesses and selected numerical estimates with outward rounding. The first command ends with `FINITE_ONLY`. The second ends with `PLANTS_CAUGHT` after rejecting all 48 mutations and rerunning the clean checks. These checks do not prove the analytic reductions or reproduce the external computations.
+The [verifier](scripts/verify_471.py) checks the finite witnesses and selected numerical estimates with outward rounding. Its normal run ends with `FINITE_ONLY`. Its self-test ends with `PLANTS_CAUGHT` after rejecting all 48 mutations and rerunning the clean checks. These checks do not prove the analytic reductions or reproduce the external computations.
 
 Run the Lean verification suite:
 
@@ -111,11 +133,11 @@ bash verify.sh
 
 This checks:
 1. Byte-for-byte regeneration of `Erdos471/Base40000.lean` and `Erdos471/UnitClasses663.lean` via `scripts/gen_tables.py --check`.
-2. Definition and statement identity between `Challenge.lean`, `Solution.lean`, and `Erdos471/*.lean` (including six negative controls) via `scripts/check_statements.py`.
-3. Clean elaboration of `Challenge.lean` with `#guard_msgs` requiring the expected `sorry` warning at each of the eleven statement holes and rejecting other diagnostics.
+2. Definition and statement identity between `Challenge.lean`, `Solution.lean`, and `Erdos471/*.lean` (including eight negative controls) via `scripts/check_statements.py`.
+3. Clean elaboration of `Challenge.lean` with `#guard_msgs` requiring the expected `sorry` warning at each of the fourteen statement holes and rejecting other diagnostics.
 4. Sequential `lake build` of all `Erdos471.*` modules, `Erdos471`, and `Solution`.
 5. Kernel type-check and `#print axioms` report via `lake env lean scripts/check_axioms.lean`.
-6. Full mechanical gate (`scripts/lean_gate.py`): heuristic source scan, pinned `lake-manifest.json` check, `leanchecker` kernel replay of all local modules, and out-of-band axiom audit of all 60 declarations.
+6. Full mechanical gate (`scripts/lean_gate.py`): heuristic source scan, pinned `lake-manifest.json` check, `leanchecker` kernel replay of all local modules, and out-of-band axiom audit of all 66 audited declarations.
 
 To also run the Palomar Comparator locally against the built `Challenge` and `Solution` modules:
 
