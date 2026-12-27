@@ -1,11 +1,43 @@
 # Erdős Problem #471 — Ulam's seed and the 28-class prime ladder
 
-**Version 0.3.1** (Lean 4 and Mathlib `v4.37.0`, Lean's module system; all fourteen headline theorems are stated in [`Challenge.lean`](Challenge.lean) and proved in [`Solution.lean`](Solution.lean) for Palomar registry comparison).
+**Version 0.4.0 · preliminary computational verification.** The 14 Lean statements and their proofs are unchanged from v0.3.0. The fixed-seed conclusion still depends on four explicit inputs. The [public verification runs](https://github.com/rolottr/erdos-471-ulam-seed/actions/workflows/verify-proth-ladder.yml) show the status of each class and the final Lean check.
 
 [Erdős Problem #471](https://www.erdosproblems.com/471) defines, from a finite set of primes $Q = Q_0$, the iterated sequence $Q_{i+1} = \mathrm{step}(Q_i)$ retaining $Q_i$ and adjoining every prime equal to a sum of three pairwise distinct elements of $Q_i$. The general existential question (`Erdos471.erdos_471`) is known to follow from Vinogradov's three-prime theorem (as noted by Mrazović, Kovač, and Alon). The specific seed question for Ulam's seed $Q_0 = \{3, 5, 7, 11\}$, stated as `Erdos471.erdos_471.variants.ulam_seed` in [`FormalConjectures/ErdosProblems/471.lean`](https://github.com/google-deepmind/formal-conjectures/blob/e688457d92e4b8e29c5b1d9929df72c01d00191a/FormalConjectures/ErdosProblems/471.lean) (commit `e688457d92e4b8e29c5b1d9929df72c01d00191a`), asks whether
 $$
 \forall B \in \mathbb{N},\quad \exists i \in \mathbb{N},\quad B < |Q_i|.
 $$
+
+## Reproduce the ladder
+
+The [23 December 2026 review of fr43yj](https://erdosproblemaday.com/submission/fr43yj) reported the following limitation.
+
+> The full ladder (7,041,767,591 rungs, about 14 core-hours) was not regenerated, and the checkpoints alone do not certify it.
+
+**27 December 2026 reproduction.** All **28 of 28** classes were regenerated from scratch. Every summary row and all 7,084 checkpoint rows matched v0.3.0 byte for byte, including all 7,056 noninitial block digests. The [run index](proth_ladder/reproduction.tsv) records class IDs, residues, elapsed nanoseconds, counts, final digests and audit chain tips. The run took 55 minutes 2.779 seconds with 12 CPU cores on Linux (GCC 13.3). Individual classes took 15.5 to 21.9 minutes. GitHub-hosted timings remain unmeasured.
+
+Python independently replayed all 7,056 short windows (903,168 steps) and four complete million-rung blocks. The original Python checker covered residues 37 and 4 starting at indices 9,000,000 and 45,000,000 with seed 471. The new checker covered residues 25 and 11 starting at 63,000,000 and 40,000,000 with seed 47104.
+
+The default [portable C++20 generator](proth_ladder/regenerate.cpp) starts each class at the lower boundary and searches through the first crossing of $10^{27}$. It takes no expected hashes or checkpoints as input in this mode. It checks every Proth congruence, class and gap. The [matrix workflow](.github/workflows/verify-proth-ladder.yml) compares every output byte with the committed data, including the original SHA-256 prefix and segment digests, then rebuilds Lean and runs the Python checks.
+
+An [independent C++20 verifier](scripts/proth_accel.cpp) also replayed **all 7,041,767,591 rungs**. It regenerated rung zero in each class and replayed all 7,056 segments from the saved states. Both implementations matched the same checkpoint witnesses, prefix states, block hashes, gap extrema and **28/28 final SHA-256 digests** bit for bit. The [recorded replay](proth_ladder/accelerated-replay.txt) predates the per-class verifier option.
+
+From the root, use GCC or Clang with C++20 and unsigned 128-bit integer support. The following commands build the default generator, check one complete block, then run the independent full replay with six threads.
+
+```sh
+make
+./regenerate --class-id 0 --dir proth_ladder/checkpoints --segment 150000000
+make replay THREADS=6
+```
+
+Each of the 28 CI jobs runs both programs in parallel and requires both to succeed. The optional verifier selects AVX-512 IFMA and SHA-NI at build time when available and uses portable arithmetic and SHA-256 otherwise. See the [verification guide](proth_ladder/README.md) for a single shard, forced portable replay and full regeneration.
+
+To check the commitments, all saved witnesses and 100 pseudorandom short windows using only Python 3.8+ from the repository root, run
+
+```sh
+python3 -O scripts/spot_check_reviewer.py --samples 100
+```
+
+For a complete million-rung block, run `python3 scripts/spot_check_reviewer.py --segment 0 1000000` with a C++20 compiler. On the reproduction host the 100-window check with artifact comparison took 1.321 seconds. The complete block, including compilation, took 4.536 seconds. The [verification guide](proth_ladder/README.md) explains how to replay all 28 classes from scratch. A sample or a matching manifest alone cannot establish the intervening primality tests.
 
 ## Two proofs of unbounded growth
 
@@ -20,7 +52,7 @@ The [paper](paper/main.pdf) proves the stronger statement that each prime $p$ ou
 | `h_proth_ladder` | For every integer $X<N<10^{27}$, each of 12 classes modulo 39 and 16 modulo 51 has a prime $a$ with $20000<N-a\le D$. See [Section 9](paper/main.pdf#page=39) and the [28 summaries](proth_ladder/summary.tsv). |
 | `h_helfgott_count` | For odd $N\ge10^{27}$, [Helfgott, arXiv:1501.05438v2, §14.4](https://arxiv.org/pdf/1501.05438v2#page=286) implies more than $9N$ ordered odd-prime triples as shown in Section 8. |
 
-The generator proved **7,041,767,591 Proth primes** with **zero exceptions**. The largest gap was **3,999,999,662,349,090,816**, below $D-20000$. Python checks all 7,084 saved witnesses. The release audit also replayed one million-rung segment and the final segment in every class, matching the recorded primes and SHA-256 digests. Checking every intermediate rung requires a [full replay](proth_ladder/README.md).
+The original computation recorded **7,041,767,591 Proth primes** with **zero exceptions**. The largest gap was **3,999,999,662,349,090,816**, below $D-20000$. The [checkpoint checker](proth_ladder/verify_checkpoints.py) validates 7,084 saved witnesses. The [shard manifests](proth_ladder/manifests/) also commit to a separate short replay in each of 7,056 segments.
 
 ## Scope of the Lean formalization
 
@@ -106,7 +138,8 @@ Additional external references for Goldbach and the analytic argument follow.
 | `Erdos471/UlamSeed.lean` | Strong induction + Euclid's infinitude of primes yielding `erdos_471_ulam_seed_conditional_thm` |
 | `Erdos471/HelfgottBridge.lean` | Odd-prime counting, mod-221 reduction, and four-input conditional closure |
 | `Erdos471/ProthCover.lean` | Modulo 39 and 51 steps and closure from the 28 prime windows |
-| `proth_ladder/` | C generator, independent Python checker, summaries and checkpoints |
+| `proth_ladder/` | Original C generator and Python checker, summaries, checkpoints, C++20 regenerator and manifests |
+| `scripts/spot_check_reviewer.py` | Python witness, digest and chain checks, independent replay and artifact aggregation |
 | `scripts/gen_tables.py` | Deterministic generator and `--check` verifier for `Base40000.lean` and `UnitClasses663.lean` |
 | `scripts/check_statements.py` | Definition/statement identity check (`Challenge` == `Solution` == backing) with eight negative controls |
 | `scripts/check_axioms.lean` | Kernel-checked `private example` type checks and `#print axioms` for all fourteen public theorems |
@@ -146,6 +179,14 @@ lake comparator --config comparator.json
 ```
 
 GitHub Actions CI (`.github/workflows/verify.yml`) runs `bash verify.sh` on every push, tag, and pull request. A push to `main` also runs Palomar's advisory mechanical preflight (`.github/workflows/palomar-preflight.yml`).
+
+## Prior work and scope
+
+The original [v0.3.0 computation](https://github.com/rolottr/erdos-471-ulam-seed/tree/820939554ddb7dfa7fc25964deaabd519e7e3eb3/proth_ladder) and [Section 9](paper/main.pdf#page=39) supply the reference ladder and argument. The [formal-conjectures status proposal](https://github.com/google-deepmind/formal-conjectures/pull/11193) cites the same work. This update concerns reproducibility of the fixed-seed computation, as of 27 December 2026. It makes no claim of external acceptance. The three published inputs remain external to the Lean proof.
+
+## AI involvement
+
+AI agents assisted with the original proof and Lean development under the author's supervision, as described in [formalization.yaml](formalization.yaml). Codex wrote the portable C++20 generator, Python replay tools and matrix workflow. Gemini independently wrote the second C++20 verifier. Codex integrated its per-shard mode and build configuration. The programs share the ladder specification, record format and v0.3.0 reference data.
 
 ## Attribution and License
 

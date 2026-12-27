@@ -1,0 +1,4 @@
+PASS mod-39 (3-bit a=3) (32x, sieve<=768): 3014747578 rungs (3024 segs) on 6 thr in 427.614s wall | 851.0 ns/rung/core | 5.14 cands/rung
+PASS mod-51 (1-bit a<=53) (32x, sieve<=768): 4027019985 rungs (4032 segs) on 6 thr in 572.357s wall | 852.8 ns/rung/core | 5.14 cands/rung
+SUMMARY VERIFIED: all 28 classes, 7041767591 total rungs, max_gap=3999999662349090816 <= 3999999999999980000, 0 exceptions, 28/28 SHA-256 & min/max gaps EXACT MATCH
+TOTAL PASS (32x, sieve<=768): 7041767591 rungs (3024+4032 segs, 7084 cps) on 6 threads in 999.996s wall | 100.00 core-min | 852.1 ns/rung/core | 5.14 cands/rung

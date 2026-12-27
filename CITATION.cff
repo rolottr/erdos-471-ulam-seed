@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "Ulam's Seed and the 28-Class Proth Prime Ladder (Erdős Problem #471)"
 type: software
-version: "0.3.1"
+version: "0.4.0"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-471-ulam-seed"
 authors:
@@ -18,7 +18,8 @@ abstract: >-
   Theorem 1.2), Helfgott (arXiv:1501.05438v2, §14.4) and 28 prime ladders with
   7,041,767,591 Proth primes, zero exceptions and maximum gap 3,999,999,662,349,090,816.
   Lean 4 proves Erdos471.erdos_471_ulam_seed_from_proth_ladder_28 conditional on
-  these external inputs. The software includes the generator and 7,084 checkpoints.
+  these external inputs. The C++20 replay reproduced all 7,084 original checkpoints.
+  Python verifies the saved witnesses and independently replays selected blocks.
 keywords:
   - Erdős problems
   - Erdős #471
